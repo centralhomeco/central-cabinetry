@@ -32,7 +32,7 @@
                     if ((row.content_key === 'footer-email' || row.content_key === 'showroom-email') && row.value.includes('centralhomegood.com')) {
                         return;
                     }
-                    el.textContent = String(row.value).replace(/\bCentral Home(?: Good)?\b/gi, 'Central Cabinetry');
+                    el.textContent = String(row.value).replace(/\bCentral (?:Cabinetry\b|Home\b(?: Good\b| Co\b\.?)?)/gi, 'Central Home Co.');
                 }
             });
         });
