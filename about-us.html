@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us | Central Cabinetry</title>
+    <title>About Us | Central Home Co.</title>
     <link rel="canonical" href="https://www.centralhomeco.com/about-us.html">
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -19,7 +19,7 @@
         <a href="index.html" class="branding">
             <img src="images/logo.png" alt="" class="logo-img">
             <div class="logo-text-wrap">
-                <span class="logo-text">Central Cabinetry</span>
+                <span class="logo-text">Central Home Co.</span>
                 <span class="logo-tagline">CABINETS <span>&bull;</span> FLOORING <span>&bull;</span> OUTDOOR LIVING</span>
             </div>
         </a>
@@ -64,7 +64,7 @@
         <div class="about-grid">
             <div>
                 <h2 id="about-title">Who We Are</h2>
-                <p>Central Cabinetry supplies kitchen and bathroom cabinets for homeowners and contractors, with showrooms in Myrtle Beach, SC and Whiteville, NC.</p>
+                <p>Central Home Co. supplies kitchen and bathroom cabinets for homeowners and contractors, with showrooms in Myrtle Beach, SC and Whiteville, NC.</p>
                 <p id="about-body-2">Our goal is simple: deliver premium quality cabinets that transform your home, at prices that make sense for your budget.</p>
                 <br>
                 <h3>What We Offer</h3>
@@ -109,7 +109,7 @@
 <footer>
     <div class="footer-inner">
         <div class="footer-col">
-            <h4>Central Cabinetry</h4>
+            <h4>Central Home Co.</h4>
             <div class="footer-showroom">
                 <h5>Myrtle Beach, SC</h5>
                 <p>1297 US-501, Myrtle Beach, SC 29577</p>
@@ -149,7 +149,7 @@
         </div>
     </div>
     <div class="footer-bottom">
-        <p>&copy; 2026 Central Cabinetry. All rights reserved. &nbsp;|&nbsp; <a href="admin.html" style="color:inherit;opacity:.55;text-decoration:none;">Admin</a></p>
+        <p>&copy; 2026 Central Home Co. All rights reserved. &nbsp;|&nbsp; <a href="admin.html" style="color:inherit;opacity:.55;text-decoration:none;">Admin</a></p>
     </div>
 </footer>
 <script src="js/main.js"></script>
@@ -159,7 +159,7 @@
     const SUPABASE_URL = 'https://apxelbabvviuwqpfivtr.supabase.co';
     const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFweGVsYmFidnZpdXdxcGZpdnRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2NjEyOTYsImV4cCI6MjA5OTIzNzI5Nn0.EWt2FRAkJH86Is9P_uDjKDXnJ0O1J2qdg_BuctQavvY';
     function cleanAboutText(value) {
-        return String(value || '').replace(/\bCentral Home(?: Good)?\b/gi, 'Central Cabinetry');
+        return String(value || '').replace(/\bCentral (?:Cabinetry\b|Home\b(?: Good\b| Co\b\.?)?)/gi, 'Central Home Co.');
     }
     try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/about_content?id=eq.1&select=*`, {
