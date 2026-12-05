@@ -50,7 +50,7 @@
         });
 
     if (!id) {
-        document.title = 'Outdoor Product Not Found | Central Home';
+        document.title = 'Outdoor Product Not Found | Central Cabinetry';
         markNotIndexable();
         document.getElementById('detail-content').innerHTML = '<p style="padding:60px;text-align:center;color:#888">Product not found. <a href="outdoor.html">Back to Outdoor Living</a></p>';
         return;
@@ -61,13 +61,13 @@
         .then(function(rows) {
             const p = rows && rows[0];
             if (!p) {
-                document.title = 'Outdoor Product Not Found | Central Home';
+                document.title = 'Outdoor Product Not Found | Central Cabinetry';
                 markNotIndexable();
                 document.getElementById('detail-content').innerHTML = '<p style="padding:60px;text-align:center;color:#888">Product not found. <a href="outdoor.html">Back to Outdoor Living</a></p>';
                 return;
             }
 
-            document.title = `${p.name} | Central Home`;
+            document.title = `${p.name} | Central Cabinetry`;
             upsertCanonical(`${SITE_ORIGIN}/outdoor-product-detail.html?id=${encodeURIComponent(String(p.id).trim())}`);
             document.querySelectorAll('[data-ck="page-title"]').forEach(function(el) { el.textContent = p.name; });
             document.querySelectorAll('[data-ck="breadcrumb-name"]').forEach(function(el) { el.textContent = p.name; });

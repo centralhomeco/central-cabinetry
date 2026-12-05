@@ -34,7 +34,7 @@
     const code = normalizedCode.toUpperCase();
 
     if (!code) {
-        document.title = 'Door Style Not Found | Central Home';
+        document.title = 'Door Style Not Found | Central Cabinetry';
         markNotIndexable();
         document.getElementById('detail-content').innerHTML = '<p style="padding:60px;text-align:center;color:#888">Door style not found. <a href="cabinet-styles.html">Back to all styles</a></p>';
         return;
@@ -68,15 +68,15 @@
         .then(function(rows) {
             const s = rows && rows[0];
             if (!s) {
-                document.title = 'Door Style Not Found | Central Home';
+                document.title = 'Door Style Not Found | Central Cabinetry';
                 markNotIndexable();
                 document.getElementById('detail-content').innerHTML = '<p style="padding:60px;text-align:center;color:#888">Door style not found. <a href="cabinet-styles.html">Back to all styles</a></p>';
                 return;
             }
 
-            document.title = `${s.name} | Central Home`;
+            document.title = `${s.name} | Central Cabinetry`;
             upsertCanonical(`${SITE_ORIGIN}/door-style-detail.html?code=${encodeURIComponent(s.code.toLowerCase())}`);
-            upsertMeta('description', s.description || `${s.name} cabinet door style from Central Home in Myrtle Beach. View specifications, finishes, and request cabinet pricing.`);
+            upsertMeta('description', s.description || `${s.name} cabinet door style from Central Cabinetry in Myrtle Beach. View specifications, finishes, and request cabinet pricing.`);
             document.querySelectorAll('[data-ck="page-title"]').forEach(function(el) { el.textContent = `(${s.code}) ${s.name}`; });
             document.querySelectorAll('[data-ck="breadcrumb-name"]').forEach(function(el) { el.textContent = s.name; });
             document.querySelectorAll('[data-ck="spec-style"]').forEach(function(el) { el.textContent = s.style_type; });
