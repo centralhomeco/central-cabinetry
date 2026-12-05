@@ -65,23 +65,24 @@
                 <div class="step" id="step2btn">2. Appointment</div>
                 <div class="step" id="step3btn">3. Confirm</div>
             </div>
-            <form onsubmit="submitAppointment(event)">
+            <form id="appointment-form" onsubmit="submitAppointment(event)" novalidate>
                 <div class="form-step active" id="step1">
                     <h3>Your Information</h3>
-                    <input type="text" placeholder="Full Name" required id="apptName">
-                    <input type="email" placeholder="Email Address" required>
-                    <input type="tel" placeholder="Phone Number" required>
+                    <input type="text" id="apptName" name="name" placeholder="Full Name" aria-label="Full name" autocomplete="name" required>
+                    <input type="email" name="email" placeholder="Email Address" aria-label="Email address" autocomplete="email" required>
+                    <input type="tel" name="phone" placeholder="Phone Number" aria-label="Phone number" autocomplete="tel" required>
                     <div class="radio-group">
-                        <label><input type="radio" name="type" value="homeowner" checked> Homeowner</label>
-                        <label><input type="radio" name="type" value="contractor"> Contractor</label>
-                        <label><input type="radio" name="type" value="dealer"> Dealer</label>
+                        <label><input type="radio" name="customerType" value="homeowner" checked> Homeowner</label>
+                        <label><input type="radio" name="customerType" value="contractor"> Contractor</label>
+                        <label><input type="radio" name="customerType" value="dealer"> Dealer</label>
                     </div>
-                    <button type="button" class="btn-primary" onclick="nextStep(2)">Next &rsaquo;</button>
+                    <button type="button" class="btn-primary" onclick="advanceAppointment(this.form, 1)">Next &rsaquo;</button>
                 </div>
                 <div class="form-step" id="step2">
                     <h3>Choose Date &amp; Time</h3>
-                    <input type="date" required>
-                    <select required>
+                    <input type="date" name="date" aria-label="Appointment date" aria-describedby="appointment-hours" required>
+                    <p id="appointment-hours">Myrtle Beach showroom appointments are available Monday through Saturday.</p>
+                    <select name="time" aria-label="Appointment time" required>
                         <option value="">Select a time</option>
                         <option>9:00 AM</option>
                         <option>10:00 AM</option>
@@ -91,17 +92,17 @@
                         <option>3:00 PM</option>
                         <option>4:00 PM</option>
                     </select>
-                    <select>
+                    <select name="appointmentType" aria-label="Type of appointment">
                         <option value="">Type of appointment</option>
                         <option>Showroom Visit</option>
                         <option>Design Consultation</option>
                         <option>Measurement Visit</option>
                         <option>Product Pickup</option>
                     </select>
-                    <textarea placeholder="Additional notes or questions..." style="height:80px"></textarea>
+                    <textarea name="notes" aria-label="Additional notes or questions" placeholder="Additional notes or questions..." style="height:80px"></textarea>
                     <div style="display:flex;gap:12px">
                         <button type="button" class="btn-secondary" onclick="nextStep(1)">&lsaquo; Back</button>
-                        <button type="button" class="btn-primary" onclick="nextStep(3)">Next &rsaquo;</button>
+                        <button type="button" class="btn-primary" onclick="advanceAppointment(this.form, 2)">Next &rsaquo;</button>
                     </div>
                 </div>
                 <div class="form-step" id="step3">
@@ -109,14 +110,15 @@
                     <div class="confirm-box">
                         <p>&#9989; Your appointment request is ready to submit.</p>
                         <p>We will confirm your appointment by phone or email within 24 hours.</p>
-                        <p><strong>Location:</strong> 1297 US-501, Myrtle Beach, SC 29577</p>
+                        <p><strong>Myrtle Beach showroom:</strong> 1297 US-501, Myrtle Beach, SC 29577</p>
                         <p><strong>Phone:</strong> (843) 712-1001</p>
                     </div>
                     <div style="display:flex;gap:12px">
                         <button type="button" class="btn-secondary" onclick="nextStep(2)">&lsaquo; Back</button>
-                        <button type="submit" class="btn-primary">Confirm Appointment</button>
+                        <button type="submit" class="btn-primary">Send Appointment Request</button>
                     </div>
                 </div>
+                <p class="appointment-form-status" role="status" aria-live="polite"></p>
             </form>
         </div>
     </div>
