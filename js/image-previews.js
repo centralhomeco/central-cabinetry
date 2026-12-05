@@ -1,5 +1,14 @@
 (function() {
     const previews = window.CENTRAL_HOME_IMAGE_PREVIEWS || {};
+    // Site-owned previews are kept separate from the generated Supabase previews.
+    const sitePreviews = {
+        "images/lifestyle/IMG_8779.JPG": "images/site-previews/home-showcase.webp",
+        "images/bathroom-vanities/gray-vanity-display-closeup-1.jpg": "images/site-previews/gray-vanity-display-closeup-1.webp",
+        "images/bathroom-vanities/gray-vanity-display-front.jpg": "images/site-previews/gray-vanity-display-front.webp",
+        "images/bathroom-vanities/gray-white-vanity-display-angle-1.jpg": "images/site-previews/gray-white-vanity-display-angle-1.webp",
+        "images/bathroom-vanities/white-vanity-display-angle-1.jpg": "images/site-previews/white-vanity-display-angle-1.webp",
+        "images/bathroom-vanities/white-vanity-display-angle-2.jpg": "images/site-previews/white-vanity-display-angle-2.webp"
+    };
     const backgroundObserver = 'IntersectionObserver' in window
         ? new IntersectionObserver(function(entries) {
             entries.forEach(function(entry) {
@@ -13,7 +22,7 @@
         : null;
 
     function previewUrl(original) {
-        return previews[original] || original || '';
+        return sitePreviews[original] || previews[original] || original || '';
     }
 
     function setImage(img, original, options) {
