@@ -63,7 +63,8 @@
     <div class="container">
         <div class="contact-grid">
             <div class="contact-info">
-                <h3 data-ck="showroom-title">Visit Our Showroom</h3>
+                <h3>Visit Our Showrooms</h3>
+                <h4>Myrtle Beach, SC</h4>
                 <p>&#128205; <span data-ck="showroom-address">1297 US-501, Myrtle Beach, SC 29577</span></p>
                 <p>&#128222; <a href="tel:(843) 712-1001">(843) 712-1001</a></p>
                 <p>&#9993; <a href="mailto:sales@centralhomeco.com">sales@centralhomeco.com</a></p>
@@ -71,7 +72,14 @@
                 <p><a href="https://www.google.com/maps/dir/?api=1&destination=1297%20US-501%2C%20Myrtle%20Beach%2C%20SC%2029577" target="_blank" rel="noopener" data-track-directions>Get Directions</a></p>
                 <br>
                 <iframe src="https://maps.google.com/maps?q=1297+US-501,+Myrtle+Beach,+SC+29577&output=embed"
-                    width="100%" height="250" style="border:0;border-radius:8px" allowfullscreen loading="lazy"></iframe>
+                    width="100%" height="250" style="border:0;border-radius:8px" title="Map to the Myrtle Beach showroom" allowfullscreen loading="lazy"></iframe>
+                <div style="margin-top:24px">
+                    <h4>Whiteville, NC</h4>
+                    <p>&#128205; 1702 S Madison St, Whiteville, NC 28472</p>
+                    <p>&#128222; <a href="tel:+19109146223">(910) 914-6223</a></p>
+                    <p>&#128336; Call for current showroom hours.</p>
+                    <p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=1702%20S%20Madison%20St%2C%20Whiteville%2C%20NC%2028472" target="_blank" rel="noopener" data-track-directions>Get Directions to Whiteville</a></p>
+                </div>
             </div>
             <div class="contact-form-wrap">
                 <h3 data-ck="form-title">Send a Message</h3>
@@ -88,6 +96,8 @@
                         <option value="">What can we help you with?</option>
                         <option>Kitchen Cabinets</option>
                         <option>Bathroom Vanities</option>
+                        <option>Flooring</option>
+                        <option>Outdoor Living</option>
                         <option>Closet Storage</option>
                         <option>Pricing Information</option>
                         <option>Other</option>
@@ -147,8 +157,8 @@
     const message = document.querySelector('textarea[name="message"]');
 
     if (topic && category) {
-        if (category === 'flooring') topic.value = 'Other';
-        else if (category === 'outdoor') topic.value = 'Other';
+        if (category === 'flooring') topic.value = 'Flooring';
+        else if (category === 'outdoor') topic.value = 'Outdoor Living';
         else topic.value = 'Kitchen Cabinets';
     }
 

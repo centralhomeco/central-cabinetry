@@ -175,42 +175,82 @@ async function submitContact(e){
         button.textContent='Send Message';
     }
 }
-async function submitAppointment(e){
-  e.preventDefault();
-  var f=e.target;
-  var btn=f.querySelector('button[type="submit"]');
-  var orig=btn.textContent;
-  btn.textContent='Sending...';
-  btn.disabled=true;
-  var nameEl=document.getElementById('apptName');
-  var name=nameEl?nameEl.value:'';
-  var allInputs=f.querySelectorAll('input,select,textarea');
-  var email=allInputs[1]?allInputs[1].value:'';
-  var phone=allInputs[2]?allInputs[2].value:'';
-  var ctype=f.querySelector('input[name="type"]:checked');
-  var customerType=ctype?ctype.value:'';
-  var date=allInputs[4]?allInputs[4].value:'';
-  var time=allInputs[5]?allInputs[5].value:'';
-  var appointmentType=allInputs[6]?allInputs[6].value:'';
-  var notes=allInputs[7]?allInputs[7].value:'';
-  try{
-    var res=await fetch('/api/send-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'appointment',name:name,email:email,phone:phone,customerType:customerType,date:date,time:time,appointmentType:appointmentType,notes:notes})});
-    var data=await res.json();
-    if(res.ok){
-      if (window.centralHomeTrackLead) window.centralHomeTrackLead('appointment_form');
-      alert('Appointment confirmed! We will contact you within 24 hours.');
-      f.reset();
-      nextStep(1);
-    } else {
-      alert('Sorry, there was an error. Please call us at (843) 712-1001.');
-      console.error(data);
+// Appointment dates follow the Myrtle Beach showroom's time zone.
+function appointmentToday() {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return values.year + '-' + values.month + '-' + values.day;
+}
+
+function checkAppointmentDate(input) {
+    input.min = appointmentToday();
+    input.setCustomValidity('');
+    if (input.value && input.value < input.min) {
+        input.setCustomValidity('Please choose today or a future date.');
+    } else if (input.value && new Date(input.value + 'T12:00:00Z').getUTCDay() === 0) {
+        input.setCustomValidity('The Myrtle Beach showroom is closed on Sundays. Please choose another day.');
     }
-  } catch(err){
-    alert('Sorry, there was an error. Please call us at (843) 712-1001.');
-    console.error(err);
-  }
-  btn.textContent=orig;
-  btn.disabled=false;
+}
+
+function appointmentStepIsValid(form, step) {
+    if (step === 2) checkAppointmentDate(form.elements.namedItem('date'));
+    const fields = [...form.querySelectorAll('#step' + step + ' input, #step' + step + ' select')];
+    const invalid = fields.find(field => !field.checkValidity());
+    if (!invalid) return true;
+    nextStep(step);
+    invalid.reportValidity();
+    return false;
+}
+
+function advanceAppointment(form, step) {
+    if (appointmentStepIsValid(form, step)) nextStep(step + 1);
+}
+
+const appointmentForm = document.getElementById('appointment-form');
+if (appointmentForm) {
+    const appointmentDate = appointmentForm.elements.namedItem('date');
+    checkAppointmentDate(appointmentDate);
+    appointmentDate.addEventListener('input', () => checkAppointmentDate(appointmentDate));
+}
+
+async function submitAppointment(event) {
+    event.preventDefault();
+    const form = event.currentTarget || event.target;
+    if (!appointmentStepIsValid(form, 1) || !appointmentStepIsValid(form, 2)) return;
+
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    const status = form.querySelector('.appointment-form-status');
+    const label = button.textContent;
+    button.textContent = 'Sending...';
+    button.disabled = true;
+    status.textContent = '';
+
+    const fields = new FormData(form);
+    const payload = { type: 'appointment' };
+    for (const name of ['name', 'email', 'phone', 'customerType', 'date', 'time', 'appointmentType', 'notes']) {
+        payload[name] = String(fields.get(name) || '').trim();
+    }
+
+    try {
+        const response = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Appointment request could not be sent.');
+        form.reset();
+        nextStep(1);
+        status.textContent = 'Appointment request sent. We’ll contact you within 24 hours to confirm.';
+        if (window.centralHomeTrackLead) window.centralHomeTrackLead('appointment_form');
+    } catch (error) {
+        status.textContent = 'We couldn’t send your request. Please try again or call (843) 712-1001.';
+    } finally {
+        button.textContent = label;
+        button.disabled = false;
+    }
 }
 
 // SMOOTH SCROLL
