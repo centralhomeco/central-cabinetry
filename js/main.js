@@ -165,6 +165,13 @@ async function submitContact(e){
         if(!response.ok) throw new Error(result.error||'Your message could not be sent.');
         form.reset();
         if (window.centralHomeTrackLead) window.centralHomeTrackLead('contact_form');
+        // A delivered outdoor quote has a server-provided receipt. Ignore spam acknowledgements.
+        if (payload.topic === 'Outdoor Living' && result.ok === true && result.id &&
+            typeof window.gtag === 'function') {
+            try {
+                window.gtag('event', 'conversion', { send_to: 'AW-17836315268/daV6CMXJ-8gdEISlgrlC' });
+            } catch (_) { /* Tracking must not change the form's success state. */ }
+        }
         status.style.color='#155724';
         status.textContent='Thank you! Your message was sent successfully.';
     }catch(error){
