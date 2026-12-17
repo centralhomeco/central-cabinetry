@@ -85,10 +85,17 @@ function initHero(){
     slides.forEach(function(_,i){
         var d=document.createElement('button');
         d.className='hero-dot'+(i===0?' active':'');
+        d.type='button';
+        d.setAttribute('aria-label','Show slide '+(i+1));
         d.onclick=function(){goToSlide(i)};
         if(dotsEl)dotsEl.appendChild(d);
     });
-    setInterval(function(){changeSlide(1)},5000);
+    var hero = slides[0].closest('.hero');
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setInterval(function(){
+        if (reducedMotion.matches || (hero && (hero.matches(':hover') || hero.contains(document.activeElement)))) return;
+        changeSlide(1);
+    },5000);
 }
 function changeSlide(dir){
     var slides=document.querySelectorAll('.hero-slide');
