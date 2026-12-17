@@ -46,8 +46,8 @@ img{max-width:100%}
 /* HERO CAROUSEL */
 .hero{position:relative;height:500px;overflow:hidden}
 .hero-slides{height:100%}
-.hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .7s}
-.hero-slide.active{opacity:1}
+.hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s}
+.hero-slide.active{opacity:1;visibility:visible;pointer-events:auto}
 .hero-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px}
 .hero-overlay h1{font-size:42px;color:#fff;max-width:700px}
 .hero-overlay p{font-size:18px;color:#ddd;max-width:600px}
@@ -56,6 +56,7 @@ img{max-width:100%}
 .hero-dots{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
 .hero-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;border:none}
 .hero-dot.active{background:#fff}
+@media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}
 
 /* BUTTONS */
 .btn-primary{background:var(--accent);color:#fff;padding:13px 28px;border-radius:4px;font-weight:600;font-size:14px;display:inline-block}
@@ -131,6 +132,7 @@ a.storage-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.12);transform:translateY(
 .local-page-card h3{margin-bottom:12px;color:var(--dark)}
 .local-page-card p{font-size:14px;color:#555;line-height:1.7;margin-bottom:18px}
 .local-link-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.outdoor-showroom-photo{display:block;width:100%;height:auto;border-radius:8px}
 
 /* CTA DARK */
 .cta-dark{background:var(--dark2);padding:70px 24px}
