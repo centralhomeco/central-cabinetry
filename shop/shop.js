@@ -90,6 +90,8 @@ function render(){
  $('results-title').textContent=selected==='all'?'Featured collections':groups.find(g=>g.id===selected).title;
  $('results-caption').textContent=selected==='all'?'Explore a category to see more.':outdoorOnly(selected)?outdoorShowroom+'.':list.length+' '+(list.length===1?'listing':'listings');
  $('all').hidden=selected==='all';
+ $('category-indoor-designer').hidden=selected!=='cabinets';
+ $('category-outdoor-designer').hidden=selected!=='outdoor';
  $('patio-retail').hidden=selected!=='patio';
  document.querySelectorAll('.tile').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.group===selected)));
  $('cards').innerHTML=list.map(p=>'<article class="card'+(p.catalogPhoto?' outdoor-catalog-card':'')+'" data-id="'+p.id+'"><div class="card-photo">'+img(p.image,p.alt)+'</div><div class="card-body"><p class="eyebrow">'+groups.find(g=>g.id===p.group).title+'</p><h3>'+p.name+'</h3><p>'+p.brief+'</p>'+(p.priceLabel?'<p class="finish-retail">'+p.priceLabel+'</p>':'')+(outdoorOnly(p.group)?'<p class="showroom-note">'+outdoorShowroom+'</p>':'')+retailRows(p.id)+(p.group==='flooring'?'<a class="btn outline" href="'+galleryUrl(p.id)+'" aria-label="Browse '+p.name+' colors">Browse colors</a>':'<button type="button" class="btn outline" data-product="'+p.id+'">'+p.action+'</button>')+'</div></article>').join('');
