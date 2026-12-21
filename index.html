@@ -25,6 +25,7 @@
         </a>
         
         <div class="nav-links" id="navLinks">
+            <a href="/shop/">Shop</a>
             <a href="cabinet-styles.html">Cabinets</a>
             <a href="flooring.html">Flooring</a>
             <a href="outdoor.html">Outdoor Living</a>
@@ -57,16 +58,28 @@
 <!-- HERO CAROUSEL -->
 <section class="hero">
     <div class="hero-slides">
-        <div class="hero-slide active" data-ck="hero-1-image" style="background-image:url('images/lifestyle/hero_1.jpg')">
+        <div class="hero-slide active" style="background-image:url('/images/showroom/outdoor-kitchen.webp')">
             <div class="hero-overlay">
-                <h1 data-ck="hero-1-title">Quality Cabinets for Your Dream Space</h1>
-                <p>Kitchen and bath cabinet showrooms in Myrtle Beach, SC and Whiteville, NC</p>
-                <a href="contact.html" class="btn-primary">Get a Free Quote</a>
-                <a href="cabinet-styles.html" class="btn-outline-white">Explore Door Styles</a>
+                <h1>Outdoor Kitchens, Built Around Your Patio</h1>
+                <p>See our modular grills and outdoor kitchens in the Myrtle Beach showroom.</p>
+                <a href="/shop/?category=outdoor#shop" class="btn-primary">Shop Outdoor Kitchens</a>
+                <a href="contact.html?category=outdoor" class="btn-outline-white">Get a Free Quote</a>
             </div>
         </div>
-        <div class="hero-slide" style="background-image:url(images/lifestyle/hero_2.jpg)" data-ck="hero-2-image"><div class="hero-overlay"><h1 data-ck="hero-2-title">Premium Cabinet Solutions</h1><p data-ck="hero-2-subtitle">Shaker, Raised Panel &amp; Double Edge styles available</p><a href="cabinet-styles.html" class="btn-primary">Shop Door Styles</a></div></div>
-        <div class="hero-slide" style="background-image:url(images/lifestyle/hero_3.jpg)" data-ck="hero-3-image"><div class="hero-overlay"><h1 data-ck="hero-3-title">Transform Your Home</h1><p data-ck="hero-3-subtitle">Professional design consultation available</p><a href="book-appointment.html" class="btn-primary">Book Appointment</a></div></div>
+        <div class="hero-slide" style="background-image:url('/images/showroom/indoor-cabinets.webp')">
+            <div class="hero-overlay">
+                <h1>Kitchen Cabinets for Your Space</h1>
+                <p>Visit our Myrtle Beach or Whiteville showroom to compare cabinet styles and finishes.</p>
+                <a href="cabinet-styles.html" class="btn-primary">Explore Cabinet Styles</a>
+            </div>
+        </div>
+        <div class="hero-slide" style="background-image:url('/images/showroom/patio-furniture.webp')">
+            <div class="hero-overlay">
+                <h1>Patio Furniture You Can Try in Person</h1>
+                <p>Explore seating and dining sets at our Myrtle Beach showroom.</p>
+                <a href="/shop/?category=patio#shop" class="btn-primary">Shop Patio Furniture</a>
+            </div>
+        </div>
     </div>
     <button class="hero-prev" aria-label="Previous slide" onclick="changeSlide(-1)">&#10094;</button>
     <button class="hero-next" aria-label="Next slide" onclick="changeSlide(1)">&#10095;</button>
@@ -78,17 +91,14 @@
     <div class="showcase-container">
         <div class="showcase-track" id="home-showcase-track">
             <div class="showcase-item">
-                <img src="images/site-previews/home-showcase.webp" data-full-src="images/lifestyle/IMG_8779.JPG" loading="lazy" decoding="async" alt="Showcase" onclick="openLightbox(this)">
+                <img src="images/showroom/outdoor-kitchen.webp" loading="lazy" decoding="async" alt="Outdoor kitchen display at Central Home Co." onclick="openLightbox(this.src)">
             </div>
-
             <div class="showcase-item">
-                <img src="images/lifestyle/hero_2.jpg" alt="Showcase" onclick="openLightbox(this.src)">
+                <img src="images/showroom/indoor-cabinets.webp" loading="lazy" decoding="async" alt="Kitchen cabinet display at Central Home Co." onclick="openLightbox(this.src)">
             </div>
-
             <div class="showcase-item">
-                <img src="images/lifestyle/hero_3.jpg" alt="Showcase" onclick="openLightbox(this.src)">
+                <img src="images/showroom/patio-furniture.webp" loading="lazy" decoding="async" alt="Patio furniture display at Central Home Co." onclick="openLightbox(this.src)">
             </div>
-
             <div class="showcase-item">
                 <img src="images/lifestyle/gallery_4.jpg" alt="Showcase" onclick="openLightbox(this.src)">
             </div>
@@ -157,7 +167,7 @@
         <p class="section-sub">Explore our main product categories for local homeowners, contractors, and remodels.</p>
         <div class="local-services-grid">
             <a href="kitchen-cabinets-myrtle-beach.html" class="local-service-card">
-                <img src="images/lifestyle/hero_1.jpg" alt="Kitchen cabinets in Myrtle Beach">
+                <img src="images/showroom/indoor-cabinets.webp" alt="Central Home Co. kitchen cabinet display">
                 <div>
                     <h3>Kitchen Cabinets</h3>
                     <p>Cabinet styles and design help in Myrtle Beach and Whiteville.</p>
