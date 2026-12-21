@@ -60,3 +60,9 @@
 .shop-tools a{font-size:.94rem;color:var(--ink-muted);text-underline-offset:.16em}
 .shop-tools button span{margin-left:.2rem;font-variant-numeric:tabular-nums}
 .skip:focus{z-index:110}
+.shop-tools [data-quote-count]{display:inline-flex;min-width:1.45em;height:1.45em;align-items:center;justify-content:center;padding:0 .3em;background:rgba(255,255,255,.2);border-radius:999px;font-size:.82em}
+.shop-tools [data-quote-count][hidden],.category-designer[hidden]{display:none}
+.design-entry{display:flex;gap:.55rem 1rem;flex-wrap:wrap;margin-top:1rem}
+.design-entry a{font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+.category-designer{margin:0 0 1.2rem;padding:.85rem 1rem;background:#f5f5f5;border-radius:10px;display:flex;gap:.75rem;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.category-designer p{margin:0}

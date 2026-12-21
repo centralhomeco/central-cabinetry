@@ -18,7 +18,7 @@
     catch { return false; }
   };
   function redraw() {
-    document.querySelectorAll('[data-quote-count]').forEach(n => { n.textContent = entries.length; });
+    document.querySelectorAll('[data-quote-count]').forEach(n => { n.hidden = entries.length === 0; n.textContent = entries.length ? String(entries.length) : ''; });
     items.replaceChildren();
     for (const item of entries) {
       const li = document.createElement('li'), wrap = document.createElement('div');
@@ -45,12 +45,12 @@
     $('quote-empty').hidden = entries.length > 0 || sent;
     form.hidden = entries.length === 0;
   }
-  function save(item) {
+  function save(item, detailLimit = 500) {
     if (sending) return 'Please wait for your request to finish sending.';
     if (!item?.name || typeof item.detail !== 'string') return 'Nothing to add yet.';
     const old = entries.findIndex(i => i.id === item.id);
     if (old < 0 && entries.length >= 30) return 'Your list is full. Remove an item first.';
-    const clean = {id:item.id, name:item.name.slice(0,160), detail:item.detail.slice(0,500)};
+    const clean = {id:item.id, name:item.name.slice(0,160), detail:item.detail.slice(0,detailLimit)};
     if (old < 0) entries.push(clean); else entries[old] = clean;
     sent = false;
     status.textContent = '';
@@ -124,4 +124,22 @@
     }
   });
   redraw();
+  // Only open the list after an on-device designer handoff.
+  if (new URLSearchParams(location.search).get('layout-quote') === '1') {
+    try {
+      const key = 'central-shop-pending-layout-v1';
+      const raw = sessionStorage.getItem(key);
+      if (raw) {
+        sessionStorage.removeItem(key);
+        const item = JSON.parse(raw);
+        if (['indoor','outdoor'].includes(item.kind) && typeof item.detail === 'string' &&
+            item.detail.trim() && item.detail.length <= 4200) {
+          const name = item.kind === 'indoor' ? 'Indoor kitchen layout' : 'Outdoor kitchen layout';
+          status.textContent = save({id:'layout-'+item.kind,name,detail:item.detail},4200);
+          dialog.showModal();
+          (entries.length ? $('quote-name') : $('quote-close')).focus();
+        }
+      }
+    } catch { /* The normal product quote list is still available. */ }
+  }
 })();
