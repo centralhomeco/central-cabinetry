@@ -36,7 +36,6 @@
 .fittedItem{margin-left:1rem;border-left:2px solid var(--line,#d9dde2);padding-left:.65rem}
 </style></head><body><header><span class="brand">CENTRAL HOME CO.</span><span class="badge">Planning tool</span></header><main><p><a href="/shop/?category=outdoor#shop">Back to Shop</a></p><h1>Build your outdoor kitchen</h1><p>Arrange outdoor kitchen modules in a straight run or turn a cabinet 90° to make a corner. See how the layout fits your patio as you build.</p>
 <div class="seriesChooser" role="group" aria-label="Outdoor kitchen product line"><span class="seriesLabel" aria-hidden="true">Series</span><button id="chooseS" type="button" aria-pressed="true">T &amp; S</button><button id="chooseTE" type="button" aria-pressed="false">T &amp; E (TE)</button><button id="chooseTA" type="button" aria-pressed="false">T &amp; A (TA)</button><button id="chooseTB" type="button" aria-pressed="false">T &amp; B (TB)</button><button id="chooseTD" type="button" aria-pressed="false">T &amp; D (TD)</button><button id="chooseCBU" type="button" aria-pressed="false">Cadero Custom</button></div>
-<div id="tbCompare" hidden><button type="button" aria-pressed="false" id="tbPhotoMode">Compare with photo skins</button><span class="small" id="tbCompareLabel"> Grill and fridge: 3D materials</span></div>
 <div class="customFinish" id="customFinish" hidden>
  <label for="counterFinish">Countertop color</label><select id="counterFinish"><option value="white">White</option><option value="cream">Cream</option></select>
  <label for="cabinetFinish">Cabinet color</label><select id="cabinetFinish"><option value="gray">Gray</option><option value="black">Black</option></select>
@@ -65,7 +64,7 @@
 <p class="small modelDisclaimer" id="modelDisclaimer"><strong>About the 3D models:</strong> These are similar builds, not exact replicas of the units in our showroom. Cabinet dimensions follow the listed product specs. Flip-up table sizes are estimates; verify installation clearances separately.</p>
 <div class="dimensionGuides" id="sceneDimensions" hidden aria-label="Overall layout dimensions, including open tables">
 <span class="viewDim" id="viewLength"><span></span><span class="dimUnits"></span></span><span class="viewDim" id="viewDepth"><span></span><span class="dimUnits"></span></span></div>
-<div class="screen"><span class="screenCaption" id="viewLabel">3D layout preview · based on catalog photos</span><span id="snapBadge" class="snapBadge" aria-hidden="true" hidden></span><canvas id="scene" tabindex="0" aria-label="Interactive 3D layout. Drag a piece to move it, drag empty space to rotate, or scroll to zoom." aria-describedby="sceneHelp modelDisclaimer">Use Left or Right Arrow while focused here to select a cabinet. Tab to the selected cabinet’s controls.</canvas>
+<div class="screen"><span class="screenCaption" id="viewLabel">3D layout preview</span><span id="snapBadge" class="snapBadge" aria-hidden="true" hidden></span><canvas id="scene" tabindex="0" aria-label="Interactive 3D layout. Drag a piece to move it, drag empty space to rotate, or scroll to zoom." aria-describedby="sceneHelp modelDisclaimer">Use Left or Right Arrow while focused here to select a cabinet. Tab to the selected cabinet’s controls.</canvas>
 <div class="scenePins"><button type="button" class="scenePin" id="sceneLeft" aria-controls="scenePicker" aria-expanded="false" aria-label="Add on left of selected cabinet" hidden>+</button><button type="button" class="scenePin" id="sceneRight" aria-controls="scenePicker" aria-expanded="false" aria-label="Add on right of selected cabinet" hidden>+</button><button type="button" class="scenePin danger" id="sceneRemove" aria-label="Remove selected cabinet" hidden>−</button></div>
 <div class="sceneToolbar" id="sceneToolbar" role="group" aria-label="Actions for the selected cabinet" hidden>
 <button type="button" id="sceneTurn" hidden><span class="turnArrow" aria-hidden="true"></span><span></span></button>
@@ -103,7 +102,7 @@ function feetInches(mm){
 }
 const centimeters=mm=>Number((mm/10).toFixed(1))+' cm';
 const dimensionUnits=mm=>centimeters(mm)+' · '+feetInches(mm);
-const plans={S:[],TE:[],TA:[],TB:[],TD:[],CBU:[]},manualViews={S:null,TE:null,TA:null,TB:null,TD:null,CBU:null};let frame=null,tbPhotoMode=false,caderoFinish="white",caderoCabinet="gray";let series='S',angle=-.42,elev=.34,inspectKind=null;
+const plans={S:[],TE:[],TA:[],TB:[],TD:[],CBU:[]},manualViews={S:null,TE:null,TA:null,TB:null,TD:null,CBU:null};let frame=null,caderoFinish="white",caderoCabinet="gray";let series='S',angle=-.42,elev=.34,inspectKind=null;
 const TABLE_REACH=528, TABLE_HINGE_INSET=8, TABLE_SWEEP_MARGIN=24, TABLE_GAP=TABLE_REACH+TABLE_SWEEP_MARGIN-TABLE_HINGE_INSET, TABLE_ANGLE=Math.PI/2;
 const tablePose={
  grill:{left:0,right:0,target:{left:false,right:false}},
@@ -130,7 +129,6 @@ function chooseSeries(next){
 }
 $('chooseS').onclick=()=>chooseSeries('S');$('chooseTE').onclick=()=>chooseSeries('TE');$('chooseTA').onclick=()=>chooseSeries('TA');$('chooseTB').onclick=()=>chooseSeries('TB');$('chooseTD').onclick=()=>chooseSeries('TD');$('chooseCBU').onclick=()=>chooseSeries('CBU');
 $('counterFinish').onchange=e=>{caderoFinish=e.target.value;update();};
-$('tbPhotoMode').onclick=()=>{tbPhotoMode=!tbPhotoMode;$('tbPhotoMode').setAttribute('aria-pressed',String(tbPhotoMode));$('tbPhotoMode').textContent=tbPhotoMode?'Use 3D materials':'Compare with photo skins';$('tbCompareLabel').textContent=' Grill and fridge: '+(tbPhotoMode?'photo skins':'3D materials');draw();};
 $('cabinetFinish').onchange=e=>{caderoCabinet=e.target.value;update();};
 function advanceTables(now){
  const amount=Math.min(48,Math.max(0,now-tableFrameTime))*TABLE_ANGLE/360;tableFrameTime=now;
@@ -717,13 +715,13 @@ canvas.addEventListener('pointerdown',e=>{if(!yard.open)return;e.stopImmediatePr
 canvas.addEventListener('wheel',e=>{if(yard.open)e.stopImmediatePropagation()},true);
 const modelSurface=document.createElement('canvas');
 const gl=modelSurface.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true});
-let meshProgram, meshBuffer, meshPos, meshColor, meshMaterial, meshUV, meshNormal, meshEye, meshClipW, meshAtlas, photoReady=false;
+let meshProgram, meshBuffer, meshPos, meshColor, meshMaterial, meshNormal, meshEye, meshClipW;
 if(gl){
   try{
     function shader(type,source){const t=gl.createShader(type);gl.shaderSource(t,source);gl.compileShader(t);if(!gl.getShaderParameter(t,gl.COMPILE_STATUS))throw new Error('Shader compile');return t;}
     meshProgram=gl.createProgram();
-    gl.attachShader(meshProgram,shader(gl.VERTEX_SHADER,'attribute vec3 pos; attribute vec3 color; attribute vec4 material; attribute vec3 tex; attribute vec4 normal; attribute float clipW; varying vec3 shade; varying vec4 surface; varying vec3 skinUV; varying vec4 surfaceNormal; void main(){gl_Position=vec4(pos.xy*clipW,(pos.z-tex.z*.000006)*clipW,clipW);shade=color;surface=material;skinUV=tex;surfaceNormal=normal;}'));
-    gl.attachShader(meshProgram,shader(gl.FRAGMENT_SHADER,`precision mediump float; varying vec3 shade; varying vec4 surface; varying vec3 skinUV; varying vec4 surfaceNormal; uniform vec3 eye; uniform sampler2D skin; void main(){if(skinUV.z>.5){gl_FragColor=texture2D(skin,skinUV.xy);return;}float kind=surfaceNormal.w;
+    gl.attachShader(meshProgram,shader(gl.VERTEX_SHADER,'attribute vec3 pos; attribute vec3 color; attribute vec4 material; attribute vec4 normal; attribute float clipW; varying vec3 shade; varying vec4 surface; varying vec4 surfaceNormal; void main(){gl_Position=vec4(pos.xy*clipW,pos.z*clipW,clipW);shade=color;surface=material;surfaceNormal=normal;}'));
+    gl.attachShader(meshProgram,shader(gl.FRAGMENT_SHADER,`precision mediump float; varying vec3 shade; varying vec4 surface; varying vec4 surfaceNormal; uniform vec3 eye; void main(){float kind=surfaceNormal.w;
  if(kind>.5){
    vec3 n=normalize(surfaceNormal.xyz); vec3 v=normalize(eye); vec3 reflected=reflect(-v,n);
    float diffuse=.70+.30*max(0.0,dot(n,normalize(vec3(-.55,.83,.75))));
@@ -746,28 +744,8 @@ if(gl){
  }
  float m=surface.w;float band=sin(surface.y*6.7+surface.z*3.9);float line=sin(surface.y*87.0+surface.z*57.0);float sweep=sin(surface.x*.9+surface.y*.36+surface.z*.72);float grain=sin(dot(floor(surface.xyz*60.0),vec3(.72,1.85,3.29)));vec3 reflected=shade*(1.0+m*(.027*band+.013*line+.021*grain+.038*sweep));gl_FragColor=vec4(clamp(reflected,0.0,1.0),1.0);}`));
     gl.linkProgram(meshProgram);if(!gl.getProgramParameter(meshProgram,gl.LINK_STATUS))throw new Error('Shader link');
-    meshBuffer=gl.createBuffer();meshPos=gl.getAttribLocation(meshProgram,'pos');meshColor=gl.getAttribLocation(meshProgram,'color');meshMaterial=gl.getAttribLocation(meshProgram,'material');meshUV=gl.getAttribLocation(meshProgram,'tex');meshNormal=gl.getAttribLocation(meshProgram,'normal');meshEye=gl.getUniformLocation(meshProgram,'eye');meshClipW=gl.getAttribLocation(meshProgram,'clipW');
-    meshAtlas=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,meshAtlas);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    meshBuffer=gl.createBuffer();meshPos=gl.getAttribLocation(meshProgram,'pos');meshColor=gl.getAttribLocation(meshProgram,'color');meshMaterial=gl.getAttribLocation(meshProgram,'material');meshNormal=gl.getAttribLocation(meshProgram,'normal');meshEye=gl.getUniformLocation(meshProgram,'eye');meshClipW=gl.getAttribLocation(meshProgram,'clipW');
   }catch{meshProgram=null;}
-}
-const expandedSkins=['ta-front.jpg','grill-ts.webp','grill-te.webp','quote-000.jpg','quote-001.jpg','quote-002.jpg','quote-003.jpg','quote-004.jpg','quote-013.jpg','quote-014.jpg','modular-002.jpg','modular-013.jpg','modular-015.jpg','modular-019.jpg','modular-021.jpg'];
-const skinSlots={};const atlasWidth=4096,atlasHeight=2048;
-function loadProductSkins(){
- if(!meshProgram)return;
- const load=url=>new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=fail;im.src=url;});
- Promise.all(['tb-front.jpg','tb-fridge.jpg','tb-sink.jpg',...expandedSkins].map(n=>load('photo-skins/'+n))).then(images=>{
-   const atlas=document.createElement('canvas');atlas.width=atlasWidth;atlas.height=atlasHeight;const out=atlas.getContext('2d');
-   images.forEach((im,i)=>{
-     if(i<3){out.drawImage(im,0,[0,500,1190][i]);return;}
-     const j=i-3,x=1024+j%6*500,y=Math.floor(j/6)*340;
-     out.drawImage(im,x,y,500,340);
-     skinSlots[expandedSkins[j]]={x,y,sx:500/im.naturalWidth,sy:340/im.naturalHeight};
-   });
-   if(gl.isContextLost())return;
-   gl.bindTexture(gl.TEXTURE_2D,meshAtlas);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
-   gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-   photoReady=true;draw();
- }).catch(()=>{});
 }
 function finish(f){
  const c=Number.parseInt(f.c.slice(1),16),rgb=[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255], lo=Math.min(...rgb),hi=Math.max(...rgb);
@@ -785,16 +763,14 @@ function paintMesh(faces,ww,hh){
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.useProgram(meshProgram);
  const vertices=[];let range=1000;
  for(const f of faces)for(const p of f.p)range=Math.max(range,Math.abs(p[2])+100);
- for(const f of faces){if(f.p.some(p=>p.clipW!==undefined&&p.clipW<.025))continue;const v=finish(f);for(let i=1;i<f.p.length-1;i++)for(const j of [0,i,i+1]){const p=f.p[j],t=f.uv?.[j];vertices.push(2*p[0]/ww-1,1-2*p[1]/hh,p.clipW===undefined?-p[2]/range:1-.038/p.clipW,...v.rgb,p.world[0]/1000,p.world[1]/1000,p.world[2]/1000,v.metal,t?t[0]/atlasWidth:0,t?t[1]/atlasHeight:0,t?1:0,...v.normal,f.materialKind??0,p.clipW??1);}}
+ for(const f of faces){if(f.p.some(p=>p.clipW!==undefined&&p.clipW<.025))continue;const v=finish(f);for(let i=1;i<f.p.length-1;i++)for(const j of [0,i,i+1]){const p=f.p[j];vertices.push(2*p[0]/ww-1,1-2*p[1]/hh,p.clipW===undefined?-p[2]/range:1-.038/p.clipW,...v.rgb,p.world[0]/1000,p.world[1]/1000,p.world[2]/1000,v.metal,...v.normal,f.materialKind??0,p.clipW??1);}}
  gl.bindBuffer(gl.ARRAY_BUFFER,meshBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
- gl.enableVertexAttribArray(meshPos);gl.vertexAttribPointer(meshPos,3,gl.FLOAT,false,72,0);
- gl.enableVertexAttribArray(meshColor);gl.vertexAttribPointer(meshColor,3,gl.FLOAT,false,72,12);
- gl.enableVertexAttribArray(meshMaterial);gl.vertexAttribPointer(meshMaterial,4,gl.FLOAT,false,72,24);
- gl.enableVertexAttribArray(meshUV);gl.vertexAttribPointer(meshUV,3,gl.FLOAT,false,72,40);
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,meshAtlas);gl.uniform1i(gl.getUniformLocation(meshProgram,'skin'),0);
- gl.enableVertexAttribArray(meshNormal);gl.vertexAttribPointer(meshNormal,4,gl.FLOAT,false,72,52);gl.uniform3f(meshEye,-Math.sin(angle)*Math.cos(elev),Math.sin(elev),Math.cos(angle)*Math.cos(elev));
- gl.enableVertexAttribArray(meshClipW);gl.vertexAttribPointer(meshClipW,1,gl.FLOAT,false,72,68);
- gl.drawArrays(gl.TRIANGLES,0,vertices.length/18);
+ gl.enableVertexAttribArray(meshPos);gl.vertexAttribPointer(meshPos,3,gl.FLOAT,false,60,0);
+ gl.enableVertexAttribArray(meshColor);gl.vertexAttribPointer(meshColor,3,gl.FLOAT,false,60,12);
+ gl.enableVertexAttribArray(meshMaterial);gl.vertexAttribPointer(meshMaterial,4,gl.FLOAT,false,60,24);
+ gl.enableVertexAttribArray(meshNormal);gl.vertexAttribPointer(meshNormal,4,gl.FLOAT,false,60,40);gl.uniform3f(meshEye,-Math.sin(angle)*Math.cos(elev),Math.sin(elev),Math.cos(angle)*Math.cos(elev));
+ gl.enableVertexAttribArray(meshClipW);gl.vertexAttribPointer(meshClipW,1,gl.FLOAT,false,60,56);
+ gl.drawArrays(gl.TRIANGLES,0,vertices.length/15);
  ctx.drawImage(modelSurface,0,0,ww,hh);
  return true;
 }
@@ -844,7 +820,6 @@ function removeAt(i,fromPicture=false){
  if(next.length)next[Math.min(i,next.length-1)].focus();else $('sceneRight').focus();
 }
 function update(){
- $('tbCompare').hidden=series!=='TB';
  const plan=current();if(sceneSelection&&!plan.includes(sceneSelection)){sceneSelection=null;clearScenePicker();}
  $('modularCabinetPriceList').hidden=series!=='CBU';
  sceneHint();$('layoutHeading').hidden=!plan.length;$('turnHelp').hidden=!plan.length;
@@ -1005,118 +980,6 @@ const wood=['#9c693a','#ae7848','#c79358','#ac713d','#d7ae74','#855833'];
 const gold=['#8d6b3c','#a37a3f','#c29b57','#a57b42','#e3bf78','#805f36'];
 const stone=['#262a2b','#333839','#404645','#39403e','#616462','#252a28'];
 function face(points,c){const p=points.map(modulePoint),a=p[0],b=p[1],d=p[2];if((b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0])<0)faces.push({p,c,z:p.reduce((sum,x)=>sum+x[2],0)/p.length});}
-function photoFace(points,uv){
- const before=faces.length;face(points,'#35373c');if(faces.length>before)faces.at(-1).uv=uv;
-}
-// A product photo already includes the glass, handle, shelves and reflections.
-function hasTSSkin(p){
- return photoReady&&gl&&!gl.isContextLost()&&!!skinSlots['grill-ts.webp']&&['TS001','TS002','TS003'].includes(p.sku);
-}
-function hasFridgeSkin(p){
- if(!photoReady||!gl||gl.isContextLost())return false;
- if(p.sku==='TB016C01')return tbPhotoMode;
- if(p.sku==='WMK-DDFC-WG')return caderoCabinet==='gray';
- return (p.sku==='TS001'&&hasTSSkin(p))||['005D02','TA017B01','TE003'].includes(p.sku);
-}
-function tbSkins(p,x,z){
- if(!tbPhotoMode&&(p.kind==='tbGrill'||p.kind==='tbFridge'))return;
- if(!photoReady||gl.isContextLost())return;
- const {w,d,h}=p,f=z+d,F=f+15;
- const photoFront=(a,b,t,bottom,lo,hi,l=x+5,r=x+w-5,Z=F)=>photoFace([[l,lo,Z],[r,lo,Z],[r,hi,Z],[l,hi,Z]],[[a,bottom],[b,bottom],[b,t],[a,t]]);
- if(p.sku==='TB016B01'){
-   photoFront(53,347,179,410,66,940);
-   photoFace([[x+w,64,f-4],[x+w,64,z+8],[x+w,940,z+8],[x+w,940,f-4]],[[462,1809],[556,1727],[562,1367],[463,1395]]);
- }else if(p.sku==='TB016C01'){
-   const level=761, split=181+(939-level)/(939-66)*(410-181);
-   photoFront(752,897,181,split,level,939,x+14,x+w-14,f+16);
-   photoFront(752,897,split,410,66,level,x+20,x+w-20,f+31);
-
-   photoFace([[x+w,64,f-3],[x+w,64,z+8],[x+w,939,z+8],[x+w,939,f-3]],[[344,1112],[483,1013],[486,557],[344,593]]);
- }else if(p.sku==='TB016A01'){
-   photoFront(351,585,179,410,66,941);
-   photoFace([[x+34,1035,f-45],[x+w-34,1035,f-45],[x+w-34,h,f-143],[x+34,h,f-143]],[[367,173],[569,173],[567,104],[368,104]]);
- }else if(p.sku==='TB016D01'){
-   photoFront(601,738,260,406,70,710);
- }
-}
-function matchingSkins(p,x,z){
- if(!photoReady||gl.isContextLost()||p.family==='TB')return;
- const {w,d,h}=p,f=z+d,front=f+15;
- const rect=(a,b,t,bt)=>[[a,bt],[b,bt],[b,t],[a,t]];
- function patch(name,uv,points){
-   const q=skinSlots[name];if(q)photoFace(points,uv.map(([u,v])=>[q.x+u*q.sx,q.y+v*q.sy]));
- }
- // Undo the product camera's perspective on each planar surface before the
- // renderer applies the viewer's camera. A grid avoids a diagonal UV seam.
- function projectivePatch(name, uv, points){
-   const [a,b,c,d]=uv,dx=b[0]-c[0],ex=d[0]-c[0],dy=b[1]-c[1],ey=d[1]-c[1];
-   const rx=a[0]-b[0]+c[0]-d[0],ry=a[1]-b[1]+c[1]-d[1],det=dx*ey-ex*dy;
-   if(Math.abs(det)<1e-8)return;
-   const g=(rx*ey-ex*ry)/det,j=(dx*ry-rx*dy)/det;
-   const source=(u,v)=>a.map((k,i)=>(k+(b[i]*(1+g)-k)*u+(d[i]*(1+j)-k)*v)/(1+g*u+j*v));
-   const target=(u,v)=>points[0].map((k,i)=>k+(points[1][i]-k)*u+(points[3][i]-k)*v);
-   for(let i=0;i<8;i++)for(let k=0;k<4;k++){
-     const u=i/8,U=(i+1)/8,v=k/4,V=(k+1)/4, cells=[[u,v],[U,v],[U,V],[u,V]];
-     patch(name,cells.map(([l,m])=>source(l,m)),cells.map(([l,m])=>target(l,m)));
-   }
- }
- function panel(name,uv,lo,hi,l=x+5,r=x+w-5,Z=front){
-   patch(name,uv,[[l,lo,Z],[r,lo,Z],[r,hi,Z],[l,hi,Z]]);
- }
- const sku=p.sku;
- if(p.family==='TA'){
-   const limits={
-    TA017B01:[29,312,168,395,63,940],TA017C01:[318,472,169,397,63,940],
-    TA017A01:[476,764,168,398,63,940],TA017D01:[776,923,245,397,63,696]
-   }[sku];
-   if(limits){const [a,b,t,bt,lo,hi]=limits;panel('ta-front.jpg',rect(a,b,t,bt),lo,hi);}
-   if(sku==='TA017A01')patch('ta-front.jpg',rect(477,677,97,161),[[x+37,1047,f-40],[x+774,1047,f-40],[x+774,h,f-150],[x+37,h,f-150]]);
- }else if(p.family==='TD'){
-   const surfaces={
-    '005D02':['000',168,428,58,448,65,880],
-    '005F05-B':['001',157,444,194,452,65,550],
-    '005C':['002',166,434,70,447,65,885],
-    '019A02':['003',70,505,33,468,65,885],
-    '005E01':['004',206,390,167,448,65,885]
-   }[sku];
-   if(surfaces){const [n,a,b,t,bt,lo,hi]=surfaces;panel('quote-'+n+'.jpg',rect(a,b,t,bt),lo,hi,x+6,x+w-6,sku==='005D02'?f+31:f+17);}
- }else if(sku==='TS001'){
-   const source='grill-ts.webp';
-   const quad=(l,r,lo,hi,Z)=>[[x+l,lo,Z],[x+r,lo,Z],[x+r,hi,Z],[x+l,hi,Z]];
-   // Rectify each inset against its own frame, preserving the stiles and gaps.
-   projectivePatch(source,[[397,370],[512,394],[512,315],[397,287]],quad(45,556,132,389,f+5.6));
-   projectivePatch(source,[[397,280],[512,308],[512,220],[397,198]],quad(45,556,425,682,f+5.6));
-   projectivePatch(source,[[518,393],[633,421],[636,240],[519,216]],quad(591,1050,126,711,f+12.6));
- }else if(sku==='TS002'){
-   const grill='grill-ts.webp',L=x+25,R=x+w-25,Z=f+15.7;
-   const frontQuad=(lo,hi)=>[[L,lo,Z],[R,lo,Z],[R,hi,Z],[L,hi,Z]];
-   // Keep the corrected photo only on the planar doors; hood and controls
-   // retain the solid model so metal and hardware never stretch.
-   projectivePatch(grill,[[663,440],[966,508],[976,284],[665,235]],frontQuad(68,720));
- }else if(sku==='TS003'){
-   panel('grill-ts.webp',[[152,433],[252,403],[251,194],[152,216]],69,843,x+8,x+w*.38);
-   panel('grill-ts.webp',[[262,225],[367,201],[367,162],[262,185]],740,843,x+w*.41,x+w-8);
- }else if(sku==='TE001'){
-   panel('grill-te.webp',rect(116,451,151,232),673,941);
-   panel('grill-te.webp',rect(320,442,236,412),65,670,x+w*.61,x+w-9);
- }else if(sku==='TE002'){
-   panel('grill-te.webp',rect(462,789,154,416),63,941);
-   patch('grill-te.webp',rect(464,698,70,146),[[x+28,1031,f-42],[x+775,1031,f-42],[x+775,h,f-140],[x+28,h,f-140]]);
- }else if(sku==='TE003'){
-   panel('quote-013.jpg',[[173,463],[532,423],[532,86],[174,97]],63,941);
- }else if(sku==='TE004'){
-   panel('quote-014.jpg',[[218,194],[452,191],[463,108],[218,109]],710,930);
- }else if(p.family==='CBU'&&caderoCabinet==='gray'){
-   const skins={
-    'WMK-SC-WG':['013',158,442,230,487,82,850],
-    'WMK-DDC-WG':['015',83,518,85,469,82,850],
-    'WMK-DDFC-WG':['019',42,554,74,486,74,850],
-    'WMK-TDC-WG':['021',88,509,78,474,82,850],
-    'WMK-SBC-WG':['002',108,490,224,473,82,670]
-   }[sku];
-   if(skins){const[n,a,b,t,bt,lo,hi]=skins;panel('modular-'+n+'.jpg',rect(a,b,t,bt),lo,hi,x+13,x+w-13,f+16);}
- }
-}
 function ring(cx,cy,z,r,c){const pts=[];for(let i=0;i<16;i++){const a=i*Math.PI/8;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r,z]);}face(pts,c);}
 function roundBasin(cx,cz,h,extent,outer,bowl){
  // Cut a true circular opening into the square worktop inset; the bowl is recessed below the top.
@@ -1232,7 +1095,7 @@ function taModule(p,x,z,graphite=false){
    metal(xa,858,za,11,116,zb-za);metal(xb-11,858,za,11,116,zb-za);
    for(const y of [94,367,640])front(x+34,y,511,259);
    front(x+559,739,508,162);
-   box(x+571,91,f-3,485,626,19,dark);if(!hasFridgeSkin(p)){
+   box(x+571,91,f-3,485,626,19,dark);{
    metal(x+585,104,f+16,456,598,10);
    box(x+604,124,f+27,418,557,5,glass);
    for(const y of [226,340,452,565])metal(x+616,y,f+33,397,6,3);
@@ -1282,7 +1145,7 @@ function solidKnob(cx,cy,z,r){
  box(cx-2,cy+6,z+19,4,r*.48,2,['#33363a']);
 }
 function tbMaterials(p,first,faces){
- if(tbPhotoMode||!['tbGrill','tbFridge'].includes(p.kind))return;
+ if(!['tbGrill','tbFridge'].includes(p.kind))return;
  for(let i=first;i<faces.length;i++){
    const face=faces[i], h=Number.parseInt(face.c.slice(1),16),lo=Math.min(h>>16&255,h>>8&255,h&255),hi=Math.max(h>>16&255,h>>8&255,h&255);
    face.materialKind=(p.kind==='tbFridge'&&['#111819','#263638','#172022','#44504e'].includes(face.c))?3:(lo>89&&hi-lo<34)?1:2;
@@ -1334,11 +1197,10 @@ function tbModule(p,x,z){
    metal(x+4,deck,z+4,w-8,top-deck,d-8);
    bodyBox(x+14,761,f-2,w-28,deck-763,18);
    box(x+20,73,f-4,w-40,690,18,dark);
-   if(!hasFridgeSkin(p)){
+   {
    metal(x+33,88,f+15,w-66,650,10);
    box(x+53,107,f+26,w-106,612,5,glass);
    for(const y of [229,349,478,597])metal(x+64,y,f+32,w-128,7,3);
-   if(tbPhotoMode)face([[x+74,120,f+34],[x+113,120,f+34],[x+w-75,707,f+34],[x+w-110,707,f+34]],'#44504e');
    box(x+54,431,f+35,12,137,15,dark);
    }
    return;
@@ -1347,7 +1209,7 @@ function tbModule(p,x,z){
  bodyBox(x+14,694,f-3,w-28,248,19);
  for(let i=0;i<5;i++){
    const xx=x+151+i*141;
-   if(tbPhotoMode){ring(xx,837,f+17,33,'#878f91');ring(xx,837,f+19,26,'#c6cdca');ring(xx,837,f+21,16,'#969fa0');}else solidKnob(xx,837,f+17,31);
+   solidKnob(xx,837,f+17,31);
  }
  box(x+121,744,f+17,w-242,16,12,dark);
  metal(x+140,749,f+29,w-280,7,7);
@@ -1596,7 +1458,7 @@ function cbuModule(p,x,z){
  }
  if(p.kind==='cbcFridge'){
    bezel(x+17,56,f-2,w-34,816,12);
-   if(!hasFridgeSkin(p)){
+   {
    const dw=(w-42)/2;
    for(const [i,a] of [[0,x+20],[1,x+w/2+2]]){
      metal(a,84,f+10,dw-4,777,13);
@@ -1741,7 +1603,7 @@ function teModule(p,x,z){
    topBox(x+4,bodyTop,z+4,w-8,cap,d-8);
    for(const y of [93,347,600])front(x+33,y,522,234);
    box(x+581,96,f-2,481,746,16,dark);
-   if(!hasFridgeSkin(p)){
+   {
    topBox(x+598,113,f+15,447,711,8);
    box(x+620,144,f+24,403,645,6,glass);
    for(const y of [248,367,490,610])box(x+644,y,f+31,360,7,4,steel);
@@ -1765,9 +1627,8 @@ function teModule(p,x,z){
  }
 }
 for(const [index,m] of layout.pieces.entries()){const firstFace=faces.length,p=m.item,x=-p.w/2;modulePoint=([x,y,z])=>proj([m.x-centerX+x*m.u[0]+z*m.v[0],y,m.z-centerZ+x*m.u[1]+z*m.v[1]]);const w=p.w,dep=p.d,z=-dep/2,h=p.kind==='grill'?885: p.kind==='sink'?862:853,f=z+dep;
- if(p.family==='CBU')cbuModule(p,x,z);else if(p.family==='TD')tdModule(p,x,z);else if(p.family==='TB'){tbModule(p,x,z);tbMaterials(p,firstFace,faces);tbSkins(p,x,z);}else if(p.family==='TA')taModule(p,x,z);else if(p.family==='TE')teModule(p,x,z);else{
- // The T&S skins already show the controls and pulls from the product photo.
- const showHardware=!hasTSSkin(p);
+ if(p.family==='CBU')cbuModule(p,x,z);else if(p.family==='TD')tdModule(p,x,z);else if(p.family==='TB'){tbModule(p,x,z);tbMaterials(p,firstFace,faces);}else if(p.family==='TA')taModule(p,x,z);else if(p.family==='TE')teModule(p,x,z);else{
+ const showHardware=true;
  for(const dx of [42,w-89])for(const dz of [45,dep-91]){box(x+dx,0,z+dz,46,38,46,dark);box(x+dx+5,37,z+dz+5,36,31,36,steel);}
  if(p.kind==='burner'){
    // The right bay has exactly two shelves, with no outer side or back panels.
@@ -1798,7 +1659,7 @@ for(const [index,m] of layout.pieces.entries()){const firstFace=faces.length,p=m
    box(x+7,h-3,f+4,w-14,25,15,wood);
    if(p.kind==='sink'){
      for(const y of [132,425])drawer(x+45,y,f-4,511,257,showHardware);
-     box(x+591,126,f-5,459,585,17,dark);if(!hasFridgeSkin(p)){
+     box(x+591,126,f-5,459,585,17,dark);{
    box(x+619,154,f+14,404,528,7,glass);
      for(const y of [254,363,474,567])box(x+645,y,f+20,350,6,4,silver);
      box(x+622,592,f+21,13,76,11,steel);
@@ -1843,7 +1704,7 @@ for(const [index,m] of layout.pieces.entries()){const firstFace=faces.length,p=m
    }
  }
  }
- matchingSkins(p,x,z);
+
  for(let i=firstFace;i<faces.length;i++){
    faces[i].index=index;
    if(!inspectKind&&p===sceneSelection){
@@ -2032,5 +1893,5 @@ function finishPointer(e,cancelled=false){
 }
 canvas.addEventListener('pointerup',e=>finishPointer(e));
 for(const n of ['pointercancel','lostpointercapture'])canvas.addEventListener(n,e=>finishPointer(e,true));
-new ResizeObserver(draw).observe(canvas);plans.S=makePreset("S");plans.TE=makePreset("TE");plans.TA=makePreset("TA");plans.TB=makePreset("TB");plans.TD=makePreset("TD");plans.CBU=makePreset("CBU");viewControls();update();loadProductSkins();
+new ResizeObserver(draw).observe(canvas);plans.S=makePreset("S");plans.TE=makePreset("TE");plans.TA=makePreset("TA");plans.TB=makePreset("TB");plans.TD=makePreset("TD");plans.CBU=makePreset("CBU");viewControls();update();
 </script></body></html>
