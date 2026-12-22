@@ -15,17 +15,16 @@
         .page-banner p{color:#aaa;margin-top:6px;font-size:15px}
         .breadcrumb{color:#888;font-size:13px;margin-bottom:8px}
         .breadcrumb a{color:#666;text-decoration:none}
-
-
-        .outdoor-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid #eee;margin-bottom:40px}
-        .outdoor-tab{padding:12px 24px;font-size:22px;font-weight:800;color:#888;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none}
-        .outdoor-tab.active{color:#2A6496;border-bottom-color:#2A6496}
-        .outdoor-tab:hover{color:#2A6496}
-
-        .tab-content{display:none}
-        .tab-content.active{display:block}
-
         .product-hero{background:#f5f5f5;border-radius:12px;padding:40px;margin-bottom:40px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+        .outdoor-overview[hidden],.outdoor-collection[hidden],.outdoor-products-intro[hidden]{display:none!important}
+        .outdoor-overview .product-hero{color:inherit;text-decoration:none;transition:box-shadow .2s}
+        .outdoor-overview .product-hero:hover{box-shadow:0 4px 18px #1a1a2e20}
+        .outdoor-overview .product-hero:focus-visible{outline:3px solid #cc9e29;outline-offset:4px}
+        .outdoor-overview .product-hero .btn-primary{display:inline-block}
+        .outdoor-products-intro{margin-bottom:24px}
+        .outdoor-back{color:#2A6496;font-weight:700;text-decoration:none;display:inline-block;margin-bottom:12px}
+        .outdoor-products-intro h2{font-size:28px;margin:0 0 12px;color:#1a1a2e}
+        .outdoor-collection{padding:0}
         .product-hero h2{font-size:28px;font-weight:800;color:#1A1A2E;margin-bottom:6px}
         .product-hero h3{font-size:18px;font-weight:600;color:#2A6496;margin-bottom:16px}
         .product-hero p{color:#555;font-size:14px;line-height:1.8}
@@ -70,18 +69,16 @@
         @media(max-width:900px){
             .products-grid{grid-template-columns:repeat(2,1fr)}
             .kitchen-grid{grid-template-columns:1fr}
-            .product-hero{grid-template-columns:1fr}
+            .product-hero{grid-template-columns:1fr;gap:20px;padding:24px}.product-hero-img{height:230px}
             .gallery-masonry{grid-template-columns:repeat(2,1fr)}
             .form-grid{grid-template-columns:1fr}
         }
         @media(max-width:500px){
-            .products-grid{grid-template-columns:1fr 1fr}
-            .outdoor-tab{padding:10px 14px;font-size:18px;font-weight:800}
-        }
+            .products-grid{grid-template-columns:1fr 1fr;gap:12px}.product-hero{padding:20px}.product-hero-img{height:190px}.specs-bar{gap:8px;margin:16px 0 20px}.spec-badge{padding:7px 10px}        }
     </style>
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17836315268"></script>
     <script src="js/ads-tracking.js" defer></script>
-</head>
+<link rel="stylesheet" href="/css/category-shopping.css?v=10"><script defer src="/shop/flooring-photos.js"></script><script defer src="/shop/flooring-specs.js"></script><script defer src="/shop/category-catalog.js?v=5"></script><script defer src="/shop/quote-list.js?v=category2"></script><script defer src="/shop/outdoor-kitchen-builder/catalog.js?v=burner-options-20-cabinets"></script><script defer src="/shop/outdoor-module-photos.js?v=6"></script><script defer src="/shop/patio-detail-data.js?v=6"></script><script defer src="/js/category-shopping.js?v=17"></script></head>
 <body data-page="outdoor">
 
 <nav class="navbar">
@@ -90,12 +87,12 @@
             <img src="images/logo.png" alt="" class="logo-img">
             <div class="logo-text-wrap">
                 <span class="logo-text">Central Home Co.</span>
-                <span class="logo-tagline">CABINETS <span>&bull;</span> FLOORING <span>&bull;</span> OUTDOOR LIVING</span>
+
             </div>
         </a>
-        
+
         <div class="nav-links" id="navLinks">
-            <a href="/shop/">Shop</a>
+
             <a href="cabinet-styles.html">Cabinets</a>
             <a href="flooring.html">Flooring</a>
             <a href="outdoor.html">Outdoor Living</a>
@@ -114,7 +111,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.81 12.81 0 0 0 .62 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.62A2 2 0 0 1 22 16.92z"/></svg>
                 (843) 712-1001
             </a>
-            <button class="nav-toggle" onclick="toggleMenu()">&#9776;</button>
+            <button type="button" class="central-cart-button" data-open-quote aria-label="Open quote cart"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.5 13h12L22 7H6"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg><span class="central-cart-label">Cart</span><span data-quote-count hidden></span></button><button class="nav-toggle" onclick="toggleMenu()">&#9776;</button>
         </div>
     </div>
 </nav>
@@ -128,23 +125,14 @@
 <div class="page-banner">
     <p class="breadcrumb"><a href="index.html">Home</a> &rsaquo; Outdoor Living</p>
     <h1>Outdoor Living</h1>
-    <p>Outdoor Kitchens &bull; Outdoor Furniture &bull; Gallery &bull; Get a Quote</p>
+    <p>Outdoor Kitchens &bull; Outdoor Furniture</p>
 </div>
 
 <section>
     <div class="container">
 
-        <!-- TABS -->
-        <div class="outdoor-tabs">
-            <button class="outdoor-tab active" onclick="showTab('kitchens')">Outdoor Kitchens</button>
-            <button class="outdoor-tab" onclick="showTab('furniture')">Outdoor Furniture</button>
-            <button class="outdoor-tab" onclick="showTab('gallery')">Gallery</button>
-            <button class="outdoor-tab" onclick="showTab('quote')">Request a Quote</button>
-        </div>
-
-        <!-- TAB: OUTDOOR KITCHENS -->
-        <div id="tab-kitchens" class="tab-content active">
-            <div class="product-hero">
+        <div class="outdoor-overview" id="outdoor-overview">
+            <a class="product-hero" href="outdoor.html?tab=kitchens">
                 <div>
                     <h2>Outdoor Kitchens</h2>
                     <h3>Custom Built for Your Backyard</h3>
@@ -155,55 +143,11 @@
                         <span class="spec-badge">&#9989; Appliance Integration</span>
                         <span class="spec-badge">&#9989; Free Design Consultation</span>
                     </div>
-                    <a href="#" onclick="showTabDirect('quote')" class="btn-primary">Request a Quote</a>
+                    <span class="btn-primary">Shop Outdoor Kitchens &rsaquo;</span>
                 </div>
-                <div class="product-hero-img" data-slug="outdoor-kitchen-hero" style="background-image:url('images/outdoor-kitchen-2.jpg')"></div>
-            </div>
-
-            <h3 style="font-size:20px;font-weight:700;margin-bottom:16px;color:#1A1A2E">What We Offer</h3>
-            <div class="kitchen-grid">
-                <div class="kitchen-card">
-                    <div class="kitchen-card-bg"data-slug="outdoor-kitchen-4" style="background-image:url('images/outdoor-kitchen-4.jpg')"></div>
-                    <div class="kitchen-card-content">
-                        <h3>&#128293; <span data-ck="kitchen-1-title">Grill Stations</span></h3>
-                        <p data-ck="kitchen-1-desc">Built-in grill setups with countertop space, storage drawers, and side burners. Perfect for backyard BBQs.</p>
-                    </div>
-                </div>
-                <div class="kitchen-card">
-                    <div class="kitchen-card-bg"data-slug="outdoor-kitchen-1" style="background-image:url('images/outdoor-kitchen-1.jpg')"></div>
-                    <div class="kitchen-card-content">
-                        <h3>&#127869;&#65039; <span data-ck="kitchen-2-title">Full Outdoor Kitchens</span></h3>
-                        <p data-ck="kitchen-2-desc">Complete setups with refrigerator, sink, grill, storage, and premium countertops — designed for serious entertainers.</p>
-                    </div>
-                </div>
-
-                <div class="kitchen-card">
-                    <div class="kitchen-card-bg"data-slug="outdoor-kitchen-2" style="background-image:url('images/outdoor-kitchen-2.jpg')"></div>
-                    <div class="kitchen-card-content">
-                        <h3>&#127981; <span data-ck="kitchen-4-title">Storage & Cabinets</span></h3>
-                        <p data-ck="kitchen-4-desc">Weather-resistant outdoor cabinet systems with stainless steel doors and aluminum frames — built to last.</p>
-                    </div>
-                </div>
-            </div>
-
-            <h3 style="font-size:20px;font-weight:700;margin:32px 0 6px;color:#1A1A2E">Outdoor Kitchen Items</h3>
-            <p style="color:#666;font-size:14px;margin-bottom:24px">Browse available outdoor kitchen components and equipment. Contact us for pricing and configuration options.</p>
-            <div id="kitchen-products" class="products-grid" style="margin-bottom:32px">
-                <p style="color:#888;padding:20px">Loading...</p>
-            </div>
-
-            <div style="background:#f5f5f5;border-radius:12px;padding:32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
-                <div>
-                    <h3 style="font-size:18px;font-weight:700;color:#1A1A2E;margin-bottom:6px">Ready to design your outdoor kitchen?</h3>
-                    <p style="color:#888;font-size:14px">Visit our showroom or request a free design consultation.</p>
-                </div>
-                <a href="#" onclick="showTabDirect('quote')" class="btn-primary">Get a Free Quote</a>
-            </div>
-        </div>
-
-        <!-- TAB: OUTDOOR FURNITURE -->
-        <div id="tab-furniture" class="tab-content">
-            <div class="product-hero">
+                <div class="product-hero-img" role="img" aria-label="Outdoor kitchen with stainless grill, sink and teak accents in our Myrtle Beach showroom" style="background-image:url('/images/showroom/outdoor-kitchen.webp');background-position:center 47%"></div>
+            </a>
+            <a class="product-hero" href="outdoor.html?tab=furniture">
                 <div>
                     <h2>Outdoor Furniture Collection</h2>
                     <h3>Premium Outdoor Furniture</h3>
@@ -214,103 +158,40 @@
                         <span class="spec-badge">&#9989; Arrives Assembled</span>
                         <span class="spec-badge">&#9989; Removable Covers</span>
                     </div>
-                    <a href="#" onclick="showTabDirect('quote')" class="btn-primary">Request a Quote</a>
+                    <span class="btn-primary">Shop Outdoor Furniture &rsaquo;</span>
                 </div>
                 <div class="product-hero-img"data-slug="hoyt-4piece-set" style="background-image:url('images/hoyt-4piece-set.jpg')"></div>
-            </div>
+            </a>
 
-            <h3 style="font-size:20px;font-weight:700;margin-bottom:6px;color:#1A1A2E">Featured Pieces</h3>
-            <p style="color:#666;font-size:14px;margin-bottom:24px">Available in multiple frame colors and cushion options. Contact us to see current inventory and pricing.</p>
-
-            <div id="furniture-products" class="products-grid">
-                <p style="color:#888;padding:20px">Loading...</p>
-            </div>
-
-            <div style="background:#f5f5f5;border-radius:12px;padding:32px;text-align:center">
-                <h3 style="font-size:18px;font-weight:700;color:#1A1A2E;margin-bottom:8px">Visit Our Showroom</h3>
-                <p style="color:#888;font-size:14px;margin-bottom:20px">See our outdoor furniture collection in person at our Myrtle Beach location. Available colors and stock updated regularly.</p>
-                <a href="#" onclick="showTabDirect('quote')" class="btn-primary">Request a Quote</a>
-            </div>
         </div>
-
-        <!-- TAB: GALLERY -->
-        <div id="tab-gallery" class="tab-content">
-            <h2 style="font-size:24px;font-weight:700;margin-bottom:8px;color:#1A1A2E">Our Projects</h2>
-            <p style="color:#888;font-size:14px;margin-bottom:32px">Completed outdoor kitchens and living spaces in the Myrtle Beach area.</p>
-
-            <div class="gallery-masonry">
-                <div class="gallery-item tall">
-                    <img src="images/outdoor-kitchen-4.jpg" data-slug="outdoor-kitchen-4" alt="Outdoor Kitchen Project" style="width:100%;height:300px;object-fit:cover;border-radius:8px;display:block">
-                </div>
-                <div class="gallery-item">
-                    <img src="images/hoyt-4piece-set.jpg" data-slug="hoyt-4piece-set" alt="Outdoor Furniture Lounge Setup" style="width:100%;height:200px;object-fit:cover;border-radius:8px;display:block">
-                </div>
-                <div class="gallery-item">
-                    <img src="images/hoyt-conversation-set.jpg" data-slug="hoyt-conversation-set" alt="Outdoor Dining Area" style="width:100%;height:200px;object-fit:cover;border-radius:8px;display:block">
-                </div>
-                <div class="gallery-item">
-                    <img src="images/outdoor-kitchen-1.jpg" data-slug="outdoor-kitchen-1" alt="Outdoor Cabinet System" style="width:100%;height:200px;object-fit:cover;border-radius:8px;display:block">
-                </div>
-                <div class="gallery-item tall">
-                    <img src="images/hoyt-chaise-lounge.jpg" data-slug="hoyt-chaise-lounge" alt="Pool Deck Setup" style="width:100%;height:300px;object-fit:cover;border-radius:8px;display:block">
-                </div>
-                <div class="gallery-item">
-                    <img src="images/hoyt-sofa.jpg" data-slug="hoyt-sofa" alt="Sectional Patio" style="width:100%;height:200px;object-fit:cover;border-radius:8px;display:block">
-                </div>
-            </div>
-
-            <div style="background:#1A1A2E;border-radius:12px;padding:32px;text-align:center;color:#fff">
-                <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Have a project to share?</h3>
-                <p style="color:#aaa;font-size:14px;margin-bottom:20px">Send us photos of your completed outdoor space and we may feature it here.</p>
-                <a href="mailto:sales@centralhomeco.com" class="btn-light">Send Photos</a>
-            </div>
+        <div class="outdoor-products-intro" id="outdoor-products-intro" hidden>
+            <a class="outdoor-back" href="outdoor.html">&lsaquo; Back to all outdoor collections</a>
+            <h2 id="outdoor-products-title"></h2>
         </div>
+        <section id="tab-kitchens" class="outdoor-collection" data-outdoor-type="kitchens" hidden>
+            <a class="central-designer-link" href="/shop/outdoor-kitchen-builder/"><img src="/shop/assets/outdoor-designer-preview.jpg" alt="Outdoor kitchen builder preview" loading="lazy"><span><strong>Outdoor Kitchen Builder</strong><small>Arrange individual modules and add the layout to your cart.</small><b>Start designing →</b></span></a>
+            <p class="central-cart-caption">Choose a series from the same catalog used in our 3D builder. Design a full layout or shop individual modules. Myrtle Beach showroom only.</p>
+            <div id="kitchen-products" class="products-grid"><p style="color:#888;padding:20px">Loading...</p></div>
+        </section>
+        <section id="tab-furniture" class="outdoor-collection" data-outdoor-type="furniture" hidden>
+            <p class="central-cart-caption">Choose furniture from our collection and add it to your quote cart. Myrtle Beach showroom only.</p>
+            <p><a class="outdoor-back" href="#outdoor-dining">Browse Outdoor Dining &rsaquo;</a></p><div id="central-patio-prices" class="central-extra"><div class="central-patio-grid"></div></div>
+        </section>
 
-        <!-- TAB: REQUEST A QUOTE -->
-        <div id="tab-quote" class="tab-content">
-            <div class="quote-form">
-                <h2>Request a Quote</h2>
-                <p>Tell us about your outdoor project and we will get back to you within 24 hours with pricing and availability.</p>
-                <form onsubmit="submitQuote(event)">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Your Name *</label>
-                            <input type="text" placeholder="Full name" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Phone Number *</label>
-                            <input type="tel" placeholder="(843) 000-0000" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Email Address *</label>
-                            <input type="email" placeholder="your@email.com" required>
-                        </div>
-                        <div class="form-group">
-                            <label>I am interested in</label>
-                            <select>
-                                <option>Outdoor Kitchen</option>
-                                <option>Outdoor Furniture</option>
-                                <option>Both</option>
-                                <option>Other</option>
-                            </select>
-                        </div>
-                        <div class="form-group form-full">
-                            <label>Project Address / Location</label>
-                            <input type="text" placeholder="City, SC">
-                        </div>
-                        <div class="form-group form-full">
-                            <label>Tell us about your project</label>
-                            <textarea rows="5" placeholder="Describe your space, budget range, timeline, and any specific needs..."></textarea>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-primary" style="width:100%;padding:14px;font-size:15px">Send Quote Request</button>
-                </form>
-                <div id="quote-success" style="display:none;background:#d4edda;border:1px solid #c3e6cb;border-radius:8px;padding:16px;text-align:center;margin-top:16px;color:#155724;font-weight:600">
-                    &#9989; Quote request sent! We will contact you within 24 hours.
-                </div>
-            </div>
-        </div>
-
+        <script>
+        (function(){
+            const params=new URLSearchParams(location.search),names={kitchens:'Outdoor Kitchens',furniture:'Outdoor Furniture'};
+            const tab=params.get('tab');
+            if(tab==='quote'){location.replace('contact.html?category=outdoor');return;}
+            const type=Object.prototype.hasOwnProperty.call(names,tab)?tab:null,search=!!params.get('q');
+            if(!type&&!search)return;
+            document.getElementById('outdoor-overview').hidden=true;
+            document.getElementById('outdoor-products-intro').hidden=false;
+            document.getElementById('outdoor-products-title').textContent=type?names[type]:'Outdoor living search results';
+            document.querySelectorAll('.outdoor-collection').forEach(section=>{section.hidden=!!type&&section.dataset.outdoorType!==type;});
+            if(type)document.title=names[type]+' | Central Home Co.';
+        })();
+        </script>
     </div>
 </section>
 
@@ -355,10 +236,10 @@
         </div>
         <div class="footer-col">
             <h4>Outdoor Living</h4>
-            <a href="outdoor.html">Outdoor Kitchens</a>
-            <a href="outdoor.html">Outdoor Furniture</a>
-            <a href="outdoor.html">Gallery</a>
-            <a href="outdoor.html">Request a Quote</a>
+            <a href="outdoor.html?tab=kitchens">Outdoor Kitchens</a>
+            <a href="outdoor.html?tab=furniture">Outdoor Furniture</a>
+
+            <a href="contact.html?category=outdoor">Request a Quote</a>
         </div>
         <div class="footer-col">
             <h4>Follow Us</h4>
@@ -376,15 +257,18 @@
 function filterOutdoor() {
     const q = (new URLSearchParams(window.location.search).get('q') || '').toLowerCase().trim();
     if (!q) {
-        document.querySelectorAll('.product-card, .kitchen-card').forEach(function(c){c.style.display='';});
+        document.querySelectorAll('.product-card, .kitchen-card, .central-patio-photo-card, .central-patio-row').forEach(function(c){c.style.display='';});
         return;
     }
     let visible = 0;
-    document.querySelectorAll('.product-card, .kitchen-card').forEach(function(card) {
+    document.querySelectorAll('.product-card, .kitchen-card, .central-patio-photo-card, .central-patio-row').forEach(function(card) {
         const text = card.dataset.search || card.innerText;
         const match = searchTextMatches(q, text);
         card.style.display = match ? '' : 'none';
         if (match) visible++;
+    });
+    document.querySelectorAll('.central-patio-group').forEach(function(group){
+        group.style.display=Array.from(group.querySelectorAll('.central-patio-photo-card,.central-patio-row')).some(function(card){return card.style.display!=='none';})?'':'none';
     });
 }
 </script>
@@ -413,61 +297,24 @@ function filterOutdoor() {
     })
     .catch(function(err) { console.error('Outdoor images load error:', err); });
 
-    // Outdoor kitchen and furniture catalogs (unlimited items, added/removed via admin)
-    fetch(`${SUPABASE_URL}/rest/v1/outdoor_products?active=eq.true&order=sort_order`, {
-        headers: { 'apikey': SUPABASE_ANON, 'Authorization': `Bearer ${SUPABASE_ANON}` }
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(products) {
-        if (!Array.isArray(products)) return;
-        function productCards(items) {
-            if (!items.length) return '<p style="color:#888">No products listed yet.</p>';
-            return items.map(function(p) {
-            return `
-                <a href="outdoor-product-detail.html?id=${p.id}" class="product-card" data-search="${[p.name, p.category, 'outdoor patio backyard kitchen grill bbq furniture chair sofa chaise table'].filter(Boolean).join(' ').toLowerCase().replace(/"/g, '&quot;')}" style="text-decoration:none;color:inherit;display:block;cursor:pointer">
-                    <img src="${window.centralHomeImages.previewUrl(p.image_url || '')}" data-full-src="${p.image_url || ''}" loading="lazy" decoding="async" alt="${p.name}">
-                    <div class="product-card-body">
-                        <div class="product-card-name">${p.name}</div>
-                    </div>
-                </a>`;
-            }).join('');
-        }
-        const kitchenProducts = products.filter(function(p) { return p.category === 'Outdoor Kitchen'; });
-        const furnitureProducts = products.filter(function(p) { return p.category !== 'Outdoor Kitchen'; });
-        const kitchenContainer = document.getElementById('kitchen-products');
-        const furnitureContainer = document.getElementById('furniture-products');
-        if (kitchenContainer) kitchenContainer.innerHTML = productCards(kitchenProducts);
-        if (furnitureContainer) furnitureContainer.innerHTML = productCards(furnitureProducts);
-        const initialQuery = new URLSearchParams(window.location.search).get('q');
-        if (initialQuery) {
-            filterOutdoor();
-        }
-    })
-    .catch(function(err) { console.error('Outdoor products load error:', err); });
 })();
 </script>
-<script>
-function showTab(tab) {
-    document.querySelectorAll('.tab-content').forEach(function(el){el.classList.remove('active')});
-    document.querySelectorAll('.outdoor-tab').forEach(function(el){el.classList.remove('active')});
-    document.getElementById('tab-'+tab).classList.add('active');
-    event.target.classList.add('active');
-}
-function showTabDirect(tab) {
-    document.querySelectorAll('.tab-content').forEach(function(el){el.classList.remove('active')});
-    document.querySelectorAll('.outdoor-tab').forEach(function(el){el.classList.remove('active')});
-    document.getElementById('tab-'+tab).classList.add('active');
-    document.querySelectorAll('.outdoor-tab').forEach(function(el){
-        if(el.getAttribute('onclick') && el.getAttribute('onclick').includes("'"+tab+"'")){el.classList.add('active')}
-    });
-    document.querySelector('.outdoor-tabs').scrollIntoView({behavior:'smooth'});
-}
-function submitQuote(e) {
-    e.preventDefault();
-    if (window.centralHomeTrackLead) window.centralHomeTrackLead('outdoor_quote_form');
-    document.getElementById('quote-success').style.display='block';
-    e.target.reset();
-}
-</script>
-</body>
+
+<dialog id="quote-list" aria-labelledby="quote-list-title"><div class="quote-panel">
+<button type="button" class="close" id="quote-close" aria-label="Close quote list">×</button>
+<p class="eyebrow">PLAN YOUR PROJECT</p><h2 id="quote-list-title">My Quote Cart</h2>
+<p>Send your list to our sales team. We’ll confirm availability, pricing and pickup or delivery, then arrange payment separately. This is a request, not an order. No payment is collected here.</p>
+<p id="quote-empty">Your cart is empty. Add a product or flooring color to get started.</p>
+<ul class="quote-items" id="quote-items"></ul>
+<form id="quote-form" hidden>
+<label for="quote-name">Name</label><input id="quote-name" name="name" required maxlength="100" autocomplete="name">
+<label for="quote-email">Email</label><input id="quote-email" name="email" type="email" required maxlength="254" autocomplete="email">
+<label for="quote-phone">Phone (optional)</label><input id="quote-phone" name="phone" type="tel" maxlength="40" autocomplete="tel">
+<label for="quote-zip">Project ZIP code</label><input id="quote-zip" name="zip" required pattern="[0-9]{5}" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="29577">
+<label for="quote-method">Pickup or delivery</label><select id="quote-method" name="method"><option>Not sure yet</option><option>Pickup</option><option>Delivery</option></select>
+<label for="quote-measurements">Project notes (optional)</label><textarea id="quote-measurements" name="notes" rows="3" maxlength="600" placeholder="Example: 12 ft × 14 ft patio."></textarea>
+<div hidden><label for="quote-website">Leave this field blank</label><input id="quote-website" name="website" tabindex="-1" autocomplete="off"></div>
+<button type="submit" class="btn primary">Send Quote Request</button></form>
+<p id="quote-status" role="status" aria-live="polite"></p>
+<p class="quote-help">Need help? Call <a href="tel:+18437121001">(843) 712-1001</a>.</p></div></dialog><div class="central-cart-feedback" role="status" aria-live="polite" hidden></div></body>
 </html>

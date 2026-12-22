@@ -25,7 +25,8 @@
       const name = document.createElement('strong'), note = document.createElement('small');
       const remove = document.createElement('button');
       name.textContent = item.name;
-      note.textContent = item.detail.split('\n')[0];
+      note.textContent = item.id==='layout-indoor' ? item.detail.split('\n').slice(0,3).join(' | ') : item.detail.split('\n')[0];
+      if(item.photo){const img=document.createElement('img');img.src='data:image/jpeg;base64,'+item.photo;img.alt='Custom cabinet style reference photo';img.style.cssText='max-width:110px;max-height:90px;object-fit:contain;display:block;margin-top:6px';note.append(img);}
       wrap.append(name, note);
       remove.type = 'button';
       remove.className = 'btn outline';
@@ -50,13 +51,13 @@
     if (!item?.name || typeof item.detail !== 'string') return 'Nothing to add yet.';
     const old = entries.findIndex(i => i.id === item.id);
     if (old < 0 && entries.length >= 30) return 'Your list is full. Remove an item first.';
-    const clean = {id:item.id, name:item.name.slice(0,160), detail:item.detail.slice(0,detailLimit)};
+    const clean = {id:item.id, name:item.name.slice(0,160), detail:item.detail.slice(0,detailLimit), ...(item.id==="layout-indoor" && typeof item.photo==="string" && item.photo.length<=800000 && /^[A-Za-z0-9+/]+={0,2}$/.test(item.photo) ? {photo:item.photo} : {})};
     if (old < 0) entries.push(clean); else entries[old] = clean;
     sent = false;
     status.textContent = '';
     const saved = persist();
     redraw();
-    return saved ? (old < 0 ? 'Added to My Quote List.' : 'Updated in My Quote List.') :
+    return saved ? (old < 0 ? 'Added to My Quote Cart.' : 'Updated in My Quote Cart.') :
       'Added for this page only. Browser storage is unavailable.';
   }
   window.centralQuoteList = {save};
@@ -91,7 +92,7 @@
     }
     const payload = {
       name: value('name'), email: value('email'), phone: value('phone'),
-      topic: 'Shop Quote Request', message, website: value('website')
+      topic: 'Shop Quote Request', message, website: value('website'), ...(entries.find(i=>i.id==='layout-indoor'&&i.photo)?.photo ? {referencePhoto:entries.find(i=>i.id==='layout-indoor'&&i.photo).photo} : {})
     };
     sending = true;
     submit.disabled = true;
@@ -104,6 +105,10 @@
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
       });
       const result = await response.json().catch(() => null);
+      if (result?.preview === true && ['localhost','127.0.0.1'].includes(location.hostname)) {
+        status.textContent = 'Preview only: your quote is ready. No email was sent.';
+        return;
+      }
       if (!response.ok || result?.ok !== true || !result.id) {
         throw new Error('We couldn’t confirm your request was sent.');
       }
@@ -135,7 +140,7 @@
         if (['indoor','outdoor'].includes(item.kind) && typeof item.detail === 'string' &&
             item.detail.trim() && item.detail.length <= 4200) {
           const name = item.kind === 'indoor' ? 'Indoor kitchen layout' : 'Outdoor kitchen layout';
-          status.textContent = save({id:'layout-'+item.kind,name,detail:item.detail},4200);
+          status.textContent = save({id:'layout-'+item.kind,name,detail:item.detail,photo:item.photo},4200);
           dialog.showModal();
           (entries.length ? $('quote-name') : $('quote-close')).focus();
         }

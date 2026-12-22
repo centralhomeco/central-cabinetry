@@ -30,6 +30,15 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: 'Please enter your name and a valid email address.' });
     }
 
+    let attachments;
+    if (body.referencePhoto !== undefined) {
+        const photo = body.referencePhoto;
+        if (topic !== 'Shop Quote Request' || typeof photo !== 'string' || photo.length > 800000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(photo)) return res.status(400).json({error:'Invalid reference photo.'});
+        const bytes = Buffer.from(photo, 'base64');
+        if (bytes.length < 4 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255 || bytes[bytes.length-2] !== 255 || bytes[bytes.length-1] !== 217) return res.status(400).json({error:'Invalid JPEG reference photo.'});
+        attachments = [{filename:'cabinet-style-reference.jpg',content:photo}];
+    }
+
     const subject = `Website contact: ${topic || 'General question'} — ${name}`;
     const text = [
         `Name: ${name}`,
@@ -54,7 +63,7 @@ module.exports = async function handler(req, res) {
                 to: [toEmail],
                 reply_to: email,
                 subject,
-                text
+                text, ...(attachments ? {attachments} : {})
             })
         });
 
