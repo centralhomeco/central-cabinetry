@@ -34,7 +34,7 @@
 .backdropControls{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .7rem;margin:.65rem 0}.backdropControls[hidden],.backdropControls [hidden]{display:none}.backdropControls input[type=file]{max-width:100%}.backdropControls .small{flex-basis:100%;margin:0}
 .modelDisclaimer{padding:.55rem .7rem;margin:.65rem 0;background:#f2f5f1;border-left:3px solid #7c9581;color:#273a2e}
 .fittedItem{margin-left:1rem;border-left:2px solid var(--line,#d9dde2);padding-left:.65rem}
-</style></head><body><header><span class="brand">CENTRAL HOME CO.</span><span class="badge">Planning tool</span></header><main><p><a href="/shop/?category=outdoor#shop">Back to Shop</a></p><h1>Build your outdoor kitchen</h1><p>Arrange outdoor kitchen modules in a straight run or turn a cabinet 90° to make a corner. See how the layout fits your patio as you build.</p>
+</style></head><body><header><span class="brand">CENTRAL HOME CO.</span><span class="badge">Planning tool</span></header><main><p><a href="/outdoor.html?tab=kitchens">Back to products</a></p><h1>Build your outdoor kitchen</h1><p>Arrange outdoor kitchen modules in a straight run or turn a cabinet 90° to make a corner. See how the layout fits your patio as you build.</p>
 <div class="seriesChooser" role="group" aria-label="Outdoor kitchen product line"><span class="seriesLabel" aria-hidden="true">Series</span><button id="chooseS" type="button" aria-pressed="true">T &amp; S</button><button id="chooseTE" type="button" aria-pressed="false">T &amp; E (TE)</button><button id="chooseTA" type="button" aria-pressed="false">T &amp; A (TA)</button><button id="chooseTB" type="button" aria-pressed="false">T &amp; B (TB)</button><button id="chooseTD" type="button" aria-pressed="false">T &amp; D (TD)</button><button id="chooseCBU" type="button" aria-pressed="false">Cadero Custom</button></div>
 <div class="customFinish" id="customFinish" hidden>
  <label for="counterFinish">Countertop color</label><select id="counterFinish"><option value="white">White</option><option value="cream">Cream</option></select>
@@ -1893,5 +1893,5 @@ function finishPointer(e,cancelled=false){
 }
 canvas.addEventListener('pointerup',e=>finishPointer(e));
 for(const n of ['pointercancel','lostpointercapture'])canvas.addEventListener(n,e=>finishPointer(e,true));
-new ResizeObserver(draw).observe(canvas);plans.S=makePreset("S");plans.TE=makePreset("TE");plans.TA=makePreset("TA");plans.TB=makePreset("TB");plans.TD=makePreset("TD");plans.CBU=makePreset("CBU");viewControls();update();
+new ResizeObserver(draw).observe(canvas);plans.S=makePreset("S");plans.TE=makePreset("TE");plans.TA=makePreset("TA");plans.TB=makePreset("TB");plans.TD=makePreset("TD");plans.CBU=makePreset("CBU");const requestedSeries=new URLSearchParams(location.search).get("series");if(Object.hasOwn(seriesInfo,requestedSeries))series=requestedSeries;viewControls();update();
 </script></body></html>

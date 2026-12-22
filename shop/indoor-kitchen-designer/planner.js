@@ -37,10 +37,18 @@ const C={
  range:['Range opening',[30,36],24,[36],0,'OPEN'],
  fridge:['Refrigerator opening',[30,33,36],28,[FRIDGE_HEIGHT],0,'OPEN']
 };
+// Center-panel colors sampled from the actual cabinet-style images; shaded faces are illustrative.
 const swatches={
- 'White Shaker':['#e5e5da','#faf9f1','#c6c9be','#aab3a7'],
- 'Gray Shaker':['#939e9a','#b1bab5','#6b7c76','#788680'],
- 'Natural Shaker':['#bb8b61','#d5ab7b','#9a6d4c','#a67b56']
+ "White Shaker":["#eaeaea","#ececec","#bebebe","#b0b0b0"],
+ "Vanilla Shaker":["#f3ebe2","#f4ede5","#c5beb7","#b6b0aa"],
+ "Tan Shaker":["#cdc6bd","#d2cbc3","#a6a099","#9a958e"],
+ "Gray Shaker":["#a3a1a4","#aba9ac","#848285","#7a797b"],
+ "Natural Shaker":["#d5b788","#d9bd93","#ad946e","#a08966"],
+ "Ebony Shaker":["#38271e","#493327","#281b14","#21150f"],
+ "Vanilla Breeze":["#f4eae2","#f5ece5","#c6beb7","#b7b0aa"],
+ "Oxford Gray Shaker":["#928d91","#9c979b","#767275","#6e6a6d"],
+ "Classic Cherry":["#79271e","#853a32","#622018","#5b1d17"],
+ "Manchester":["#924624","#9c5738","#76391d","#6e351b"]
 };
 const round=x=>Math.round(x*2)/2, clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -59,7 +67,7 @@ const counterFinish=()=>{
  const key=counterFinishKey(),f=COUNTER_FINISHES[key];
  return S.photoDraft&&key==='calacatta'?{...f,top:'#f3eee2',edge:'#b9b2a5',vein:'#535856',mist:'#85827a',alpha:.57,gap:15,slope:.34,bend:4.55,ribbon:2.25}:f;
 };
-const cabinetColors=()=>S.photoDraft&&S.finish==='Gray Shaker'?['#aaa79d','#c7c2b7','#77766e','#827e74']:swatches[S.finish];
+const cabinetColors=()=>swatches[S.finish]||swatches['White Shaker'];
 const PHOTO_MEASUREMENT='Measured reference: 116″ overall, including a 3″ pantry-end filler.';
 const PHOTO_NOTICE='Individual cabinet and opening sizes, filler height, and finishes are estimates. Verify before quoting or ordering.';
 const photoNotice=()=>S.photoMeasured?PHOTO_MEASUREMENT+' '+PHOTO_NOTICE:'Photo draft: '+PHOTO_NOTICE;
@@ -739,11 +747,11 @@ const endTarget=()=>selectedItems().find(p=>p.id===endDoorFocus&&endEdge(p,'left
 function endDoorSummary(p){
  const sides=doorSides(p);return sides.length?' · Decorative end '+(sides.length===1?'door: '+sides[0]:'doors: left and right'):'';
 }
-function quoteRows(){
+function quoteRows(finish=S.finish){
  const rows=bill().map(({p,n})=>n+' × '+name(p)),doors=new Map();
  for(const p of cabinetItems())for(const side of doorSides(p)){
   const [a,b]=endEdge(p,side),depth=Math.abs(b[1]-a[1]);
-  const label='Decorative end door · for '+depth+'″ D × '+p.h+'″ H cabinet end · '+S.finish+' · confirm panel size';
+  const label='Decorative end door · for '+depth+'″ D × '+p.h+'″ H cabinet end · '+finish+' · confirm panel size';
   doors.set(label,(doors.get(label)||0)+1);
  }
  const reference=S.items.filter(p=>['photoWine','photoBay','photoFiller'].includes(p.type)).map(p=>name(p)+' · reference only, verify dimensions and sourcing');
@@ -833,8 +841,8 @@ function islandNotes(){
    (!S.trim?.counter?'':'; countertop '+top.width+'″ × '+top.depth+'″'+(top.notch?' with '+c.nx+'″ × '+c.nz+'″ '+top.notch.toUpperCase()+' notch':' (rectangle)'));
  });
 }
-function quoteText(){
- const f=footprint();return ['Central Cabinetry | Kitchen quote request',...(S.photoDraft?[photoNotice()]:[]),'Finish: '+S.finish,'Finish details: '+(finishDetails().join(', ')||'None selected'),'Room guides: '+dimensions(S.w)+' × '+dimensions(S.d)+' · Wall height: '+dimensions(S.wall),'Layout footprint: '+dimensions(f[0])+' × '+dimensions(f[1]),...islandNotes(),...(S.window?['Back-wall window (illustrative): '+S.window.width+'″ W × '+S.window.height+'″ H, sill '+S.window.sill+'″ from floor; left edge '+S.window.x+'″ from the left wall.']:[]),'',...quoteRows(), '', 'Cabinet positions (from left/back, clockwise rotation):',...S.items.filter(p=>Object.hasOwn(CABINET_CATALOG,p.type)||['photoWine','photoBay','photoFiller'].includes(p.type)).map(p=>name(p)+endDoorSummary(p)+' at '+p.x+'″ / '+p.z+'″, '+p.rot*90+'°'),'','Pricing and exact fit to be confirmed.'].join('\n');
+function quoteText(requested=S.finish){
+ const f=footprint();return ['Central Cabinetry | Kitchen quote request',...(S.photoDraft?[photoNotice()]:[]),'Requested cabinet style / color: '+requested,'3D preview finish: '+S.finish,'Finish details: '+(finishDetails().join(', ')||'None selected'),'Room guides: '+dimensions(S.w)+' × '+dimensions(S.d)+' · Wall height: '+dimensions(S.wall),'Layout footprint: '+dimensions(f[0])+' × '+dimensions(f[1]),...islandNotes(),...(S.window?['Back-wall window (illustrative): '+S.window.width+'″ W × '+S.window.height+'″ H, sill '+S.window.sill+'″ from floor; left edge '+S.window.x+'″ from the left wall.']:[]),'',...quoteRows(requested), '', 'Cabinet positions (from left/back, clockwise rotation):',...S.items.filter(p=>Object.hasOwn(CABINET_CATALOG,p.type)||['photoWine','photoBay','photoFiller'].includes(p.type)).map(p=>name(p)+endDoorSummary(p)+' at '+p.x+'″ / '+p.z+'″, '+p.rot*90+'°'),'','Pricing and exact fit to be confirmed.'].join('\n');
 }
 $('copy').onclick=async()=>{
  const output=quoteText();
@@ -1596,7 +1604,7 @@ syncFridgePanels();fitCamera();new ResizeObserver(draw).observe(canvas);syncRoom
 // The private preview prepares a local packet; only the visitor can send it.
 const QUOTE_EMAIL='sales@centralhomeco.com',PACKET_NAME='central-cabinetry-kitchen-quote.png';
 let quotePacket=null,quoteUrl=null,packetJob=0;
-function renderPacket(){
+function renderPacket(requested=S.finish){
  const prev={view,zoom,az,framing,selected,groupIds};
  const views=[];
  try{
@@ -1609,7 +1617,7 @@ function renderPacket(){
  }finally{
   ({view,zoom,az,framing,selected,groupIds}=prev);draw();
  }
- const rows=quoteRows(),side=638,gap=20,pad=32,pw=2*side+gap+pad*2;
+ const rows=quoteRows(requested),side=638,gap=20,pad=32,pw=2*side+gap+pad*2;
  const viewHeight=Math.min(465,Math.round(side*views[0].height/views[0].width)),y=155,listY=y+viewHeight+55;
  const ph=listY+rows.length*31+92;
  const page=document.createElement('canvas');page.width=pw;page.height=ph;
@@ -1619,8 +1627,8 @@ function renderPacket(){
  pen.fillStyle='#254d3d';pen.fillRect(0,0,pw,8);
  ink('Central Cabinetry | Kitchen quote request',pad,56,'700 32px system-ui');
  const [w,d]=footprint();
- ink('Layout: '+dimensions(w)+' length × '+dimensions(d)+' width  ·  Cabinet finish: '+S.finish,pad,91,'20px system-ui');
- ink('Finish details: '+(finishDetails().join(' · ')||'None selected'),pad,119,'18px system-ui');
+ ink('Layout: '+dimensions(w)+' length × '+dimensions(d)+' width  ·  Requested: '+requested,pad,91,'20px system-ui');
+ ink('3D preview: '+S.finish+' | '+(finishDetails().join(' · ')||'No additional finishes'),pad,119,'18px system-ui');
  views.forEach((v,i)=>{
   const x=pad+i*(side+gap), scale=Math.min(side/v.width,viewHeight/v.height);
   pen.fillStyle='#e8ebe2';pen.fillRect(x,y,side,viewHeight);
@@ -1637,10 +1645,10 @@ function renderPacket(){
  ink('Quote requests: '+QUOTE_EMAIL,pad,ph-15,'16px system-ui','#455e52');
  return page;
 }
-function emailDraft(){
- const [w,d]=footprint(), lines=quoteRows();
+function emailDraft(requested=S.finish){
+ const [w,d]=footprint(), lines=quoteRows(requested);
  const top=['Hi Central Cabinetry,','', 'I’d like a quote for my kitchen layout.',
-  ...(S.photoDraft?[photoNotice()]:[]),'Layout: '+dimensions(w)+' × '+dimensions(d),'Cabinet finish: '+S.finish,
+  ...(S.photoDraft?[photoNotice()]:[]),'Layout: '+dimensions(w)+' × '+dimensions(d),'Requested cabinet style / color: '+requested,'3D preview finish: '+S.finish,
   'Finish details: '+(finishDetails().join(', ')||'None selected'),''];
  const bottom=['','I’ll attach the full quote packet. Please confirm pricing and availability.','','Name:','Phone (optional):','Project ZIP (optional):'];
  const heading='mailto:'+QUOTE_EMAIL+'?subject='+encodeURIComponent('Kitchen layout quote request')+'&body=';
@@ -1652,25 +1660,60 @@ function emailDraft(){
  if(chosen.length<lines.length)chosen.push('See the attached packet for the full list.');
  return heading+encodeURIComponent([...top,...chosen,...bottom].join('\r\n'));
 }
-$('requestQuote').onclick=()=>{
- if(!cabinetItems().length)return;
+let customPhoto='',photoLoading=false,photoJob=0;
+const quoteChoice=()=>{
+ const choice=$('quoteFinish').value;
+ return choice==='custom'?'Custom style / color'+($('quoteCustomText').value.trim()?': '+$('quoteCustomText').value.trim():'')+(customPhoto?' (reference photo included)':''):choice;
+};
+function quoteValid(){return !photoLoading&&($('quoteFinish').value!=='custom'||!!$('quoteCustomText').value.trim()||!!customPhoto);}
+function updateQuoteChoice(){
+ const custom=$('quoteFinish').value==='custom', requested=quoteChoice(), valid=quoteValid();
+ $('quoteCustom').hidden=!custom;
+ $('quoteFinishNote').textContent='Requested: '+requested+'. 3D preview: '+S.finish+'. Confirm actual style, finish and availability with our team.';
+ $('addLayoutQuote').disabled=!valid;
+ $('emailQuote').setAttribute('aria-disabled',String(!valid));
+ $('emailQuote').style.pointerEvents=valid?'':'none';
  const job=++packetJob;
  if(quoteUrl){URL.revokeObjectURL(quoteUrl);quoteUrl=null}
  quotePacket=null;
  $('quoteImage').hidden=true;$('sharePacket').hidden=true;$('downloadPacket').disabled=true;
- $('quoteText').value=quoteText();$('emailQuote').href=emailDraft();
+ $('quoteText').value=quoteText(requested);$('emailQuote').href=emailDraft(requested);
  $('quoteDialogStatus').textContent='Preparing your quote packet…';
- $('quoteDialog').showModal();
+
  try{
-  renderPacket().toBlob(blob=>{
+  renderPacket(requested).toBlob(blob=>{
    if(job!==packetJob)return;
    if(!blob){$('quoteDialogStatus').textContent='Could not create the image. You can still open the email draft or copy the layout.';return}
    quotePacket=blob;quoteUrl=URL.createObjectURL(blob);$('quoteImage').src=quoteUrl;$('quoteImage').hidden=false;
-   $('downloadPacket').disabled=false;$('quoteDialogStatus').textContent='';
+   $('downloadPacket').disabled=!valid;$('quoteDialogStatus').textContent=valid?'':'Describe the custom style or add a reference photo.';
    const file=new File([blob],PACKET_NAME,{type:'image/png'});
-   $('sharePacket').hidden=!(navigator.canShare?.({files:[file]})&&navigator.share);
+   $('sharePacket').hidden=!valid||!(navigator.canShare?.({files:[file]})&&navigator.share);
   },'image/png')
  }catch{$('quoteDialogStatus').textContent='Could not create the image. You can still open the email draft or copy the layout.'}
+};
+
+$('requestQuote').onclick=()=>{
+ if(!cabinetItems().length)return;
+ $('quoteFinish').value=S.finish;
+ $('quoteDialog').showModal();updateQuoteChoice();
+};
+$('quoteFinish').onchange=updateQuoteChoice;
+$('quoteCustomText').oninput=updateQuoteChoice;
+$('emailQuote').onclick=e=>{if(!quoteValid())e.preventDefault();};
+function clearReference(){
+ photoJob++;photoLoading=false;customPhoto='';$('quoteCustomPhoto').value='';$('quoteCustomPreview').hidden=true;$('quoteCustomPreview').removeAttribute('src');$('quoteRemovePhoto').hidden=true;$('quotePhotoStatus').textContent='';
+}
+$('quoteRemovePhoto').onclick=()=>{clearReference();updateQuoteChoice();};
+$('quoteCustomPhoto').onchange=async()=>{
+ const file=$('quoteCustomPhoto').files[0];if(!file)return;
+ const job=++photoJob;customPhoto='';photoLoading=true;$('quoteCustomPreview').hidden=true;$('quoteRemovePhoto').hidden=true;
+ $('quotePhotoStatus').textContent='Preparing reference photo...';updateQuoteChoice();
+ try{
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)throw new Error('Choose a JPG, PNG or WebP image up to 20 MB.');
+  const url=URL.createObjectURL(file),img=new Image();
+  try{img.src=url;await img.decode();if(job!==photoJob)return;const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);let jpeg=c.toDataURL('image/jpeg',.8);if(jpeg.length>800000)jpeg=c.toDataURL('image/jpeg',.55);if(jpeg.length>800000)throw new Error('Please use a smaller image.');customPhoto=jpeg.split(',')[1];$('quoteCustomPreview').src=jpeg;$('quoteCustomPreview').hidden=false;$('quoteRemovePhoto').hidden=false;$('quotePhotoStatus').textContent='Reference photo ready to attach to your quote.';}finally{URL.revokeObjectURL(url);}
+ }catch(e){if(job===photoJob){customPhoto='';$('quoteCustomPhoto').value='';$('quotePhotoStatus').textContent=e.message||'Could not open that image.';}}
+ finally{if(job===photoJob){photoLoading=false;updateQuoteChoice();}}
 };
 $('downloadPacket').onclick=()=>{
  if(!quotePacket||!quoteUrl)return;
@@ -1685,9 +1728,10 @@ $('sharePacket').onclick=async()=>{
 };
 
 $('addLayoutQuote').onclick=()=>{
- if(!cabinetItems().length)return;
+ if(!cabinetItems().length||!quoteValid())return;
  const [w,d]=footprint();
- const detail=['Layout: '+dimensions(w)+' × '+dimensions(d),'Cabinet finish: '+S.finish,
-   'Finish details: '+(finishDetails().join(', ')||'None selected'),...quoteRows()].join('\n');
- window.centralHomeLayoutQuote('indoor',detail,$('quoteDialogStatus'));
+ const requested=quoteChoice();
+ const detail=['Layout: '+dimensions(w)+' × '+dimensions(d),'Requested cabinet style / color: '+requested,'3D preview finish: '+S.finish,
+   'Finish details: '+(finishDetails().join(', ')||'None selected'),...quoteRows(requested)].join('\n');
+ window.centralHomeLayoutQuote('indoor',detail,$('quoteDialogStatus'),$('quoteFinish').value==='custom'?customPhoto:'');
 };
