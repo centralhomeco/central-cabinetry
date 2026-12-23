@@ -134,28 +134,6 @@
             source.textContent = '';
         }
     }
-    function addProductStructuredData(p, details) {
-        const data = {
-            '@context': 'https://schema.org',
-            '@type': 'Product',
-            name: p.name,
-            image: p.image_url || undefined,
-            description: details.overview || undefined,
-            sku: valueFor(details, 'SKU') || p.sku || undefined,
-            brand: details.brand ? { '@type': 'Brand', name: details.brand } : undefined,
-            url: `${SITE_ORIGIN}/flooring-product-detail.html?id=${encodeURIComponent(String(p.id).trim())}`,
-            additionalProperty: (details.specifications || []).map(function(spec) {
-                return { '@type': 'PropertyValue', name: spec.label, value: spec.value };
-            }).concat(complianceFor(p.category).map(function(item) {
-                return { '@type': 'PropertyValue', name: item.name, value: item.status };
-            })),
-        };
-        Object.keys(data).forEach(function(key) { if (data[key] === undefined) delete data[key]; });
-        const script = document.createElement('script');
-        script.type = 'application/ld+json';
-        script.textContent = JSON.stringify(data);
-        document.head.appendChild(script);
-    }
     function upsertMeta(name, content) {
         let el = document.querySelector('meta[name="' + name + '"]');
         if (!el) {
@@ -240,7 +218,7 @@
             }
 
             renderProductDetails(p, details);
-            addProductStructuredData(p, details);
+
 
             const inquiryLink = document.getElementById('product-inquiry-link');
             if (inquiryLink) {

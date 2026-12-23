@@ -31,4 +31,10 @@ const patioPrices=[
 ];
 
 for(const tiers of Object.values(flooring))for(const tier of tiers)for(const f of tier.finishes)if(f.coverage==null)f.coverage=window.flooringSpecs?.[f.sku]?.coverage??null;
+const P=window.centralPublicPricing,V=window.centralPriceValue;
+if(P&&V){
+ for(const [type,tiers] of Object.entries(flooring))for(const tier of tiers){const entry=P.flooring[type+':'+tier.id];if(entry){tier.cents=V(entry);tier.pricePolicy=entry;}}
+ for(const p of outdoorCatalog){const entry=P.appliances[p.id];if(entry){const cents=V(entry);p.priceLabel=cents==null?(entry.callForPrice?'Call for price':'Price to confirm'):new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);}}
+ for(const group of patioPrices)group.items=group.items.map(([name,retail,sale],i)=>{const entry=P.patio[group.model+':'+i];return entry?[name,V(entry)==null?null:V(entry)/100]:[name,sale??retail];});
+}
 window.centralCategoryCatalog={outdoorCatalog,flooring,patioPrices};})();
