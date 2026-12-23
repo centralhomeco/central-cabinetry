@@ -92,7 +92,7 @@
 <p class="small planKey">Paving = patio. Green = cabinets. Gold = open tables. Red marks anything past a measured edge.</p></div></section>
 <p class="small"><span id="foldoutNote">Opening a table between straight cabinets makes space. At a corner, the second table moves its cabinet only if it needs room. </span>Measurements are approximate. Allow extra space for trim, ventilation and utilities. Verify fit before ordering or installing.</p>
 <h3 id="layoutHeading" class="layoutHeading">Items in layout</h3><p class="small" id="turnHelp">Select a cabinet in the 3D view to edit it. Straight runs line up at the back. End cabinets can still turn at the front corners.</p><div id="pieces"></div><div class="subtotal"><span>Estimated product subtotal</span><span id="total"></span></div><p class="small" id="priceNote"></p><details class="notes" id="modularCabinetPriceList" hidden><summary>Modular cabinet price list</summary><ul id="modularCabinetRows"></ul><p class="small">Prices are for the listed finishes only. Grill cabinet-only prices are separate from the grill packages above. Verify stock and exact fit before ordering.</p></details><p><button type="button" id="addLayoutQuote">Add layout to quote list</button> <span id="layoutQuoteStatus" role="status"></span></p><details class="notes"><summary>View or copy layout summary</summary><textarea id="summary" readonly aria-label="Layout summary"></textarea><button id="copy">Copy summary</button><span id="copyStatus" role="status" class="small"></span></details><details class="notes"><summary>Demo assumptions</summary><p id="sourceNote" class="small"></p><a id="seriesSource" href="https://www.tfoutdoorkitchens.com/TS-pl08884176.html" target="_blank" rel="noopener noreferrer">View supplier reference photos</a></details></section></div></main>
-<script src="/shop/layout-quote.js"></script><script src="yard-perspective.js?v=1"></script><script src="catalog.js?v=burner-options-20-cabinets"></script>
+<script src="/shop/layout-quote.js"></script><script src="yard-perspective.js?v=1"></script><script src="/shop/public-pricing.js?v=1"></script><script src="catalog.js?v=monthly-pricing-1"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}), inch=n=>(n/25.4).toFixed(1);
@@ -209,7 +209,7 @@ function quoteItemName(item){
 
 const standardModularCabinets=catalog.CBU.filter(p=>p.sku.endsWith('-WG'));
 $('modularCabinetRows').replaceChildren(...[...standardModularCabinets,...modularCabinetOnly].map(p=>{
- const li=document.createElement('li');li.textContent=p.name+' ('+p.sku+') · '+fmt(p.price);return li;
+ const li=document.createElement('li');li.textContent=p.name+' ('+p.sku+') · '+priceLabel(p);return li;
 }));
 const totalLabel=list=>{
  if(!list.length)return '—';

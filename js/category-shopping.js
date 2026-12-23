@@ -6,8 +6,41 @@ const $=s=>document.querySelector(s), all=(s,el=document)=>[...el.querySelectorA
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const usd=x=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(x/100);
+const P=window.centralPublicPricing||{},V=window.centralPriceValue||(()=>null);
+const entry=(group,key)=>P[group]?.[key];
+const priceText=(e)=>V(e)==null?(e?.callForPrice===true?'Call for price':'Price to confirm'):usd(V(e));
+const terms='Delivery, assembly and tax are not included unless quoted. Final price confirmed in your quote.';
+function priceAnchor(parent,e,includes,opts={}){
+ const box=el('div','central-price-anchor'),line=el('p','central-price-main');
+ const amount=priceText(e);line.append(el('strong','',opts.prefix&&V(e)!=null?opts.prefix+amount:amount+(V(e)!=null?(opts.suffix||''):'')));box.append(line);
+ if(opts.secondary)box.append(el('p','central-price-secondary',opts.secondary));
+ box.append(el('p','central-price-terms',includes+' '+terms));parent.append(box);return box;
+}
+function bundleAnchor(parent,e,kind){
+ const box=el('div','central-price-anchor central-bundle-anchor'),valid=x=>x?.verified===true&&V(x)!=null&&typeof x.includes==='string'&&x.includes.trim();
+ for(const [key,label] of [['asShown','As shown: '],['from',kind==='kitchen'?'Kitchens from: ':'Sets from: ']]){
+  const x=e?.[key],p=el('p','central-price-main');p.append(el('strong','',label+(valid(x)?usd(V(x)):x?.callForPrice?'Call for price':'Price to confirm')));box.append(p);
+  if(valid(x))box.append(el('p','central-price-secondary',x.includes));
+ }
+ box.append(el('p','central-price-terms',(kind==='kitchen'?'Modules and appliances included only as listed in the selected configuration.':'Set pieces included only as listed; individual pieces sold separately.')+' '+terms));parent.append(box);
+}
+function floorPrice(parent,f){
+ const coverage=Number.isFinite(f?.coverage)&&f.coverage>0?f.coverage:null,cents=Number.isSafeInteger(f?.cents)&&f.cents>0?f.cents:null;
+ priceAnchor(parent,f?.pricePolicy?{...f.pricePolicy,cents}:{cents},'Flooring material only; installation, accessories and trim excluded.',{suffix:' / sq. ft.',secondary:coverage?(cents!=null?usd(Math.round(cents*coverage))+' / carton · ':'')+coverage.toFixed(2)+' sq. ft. per carton':'Carton price and coverage to confirm'});
+}
+function productSchema({name,sku,price,image,description}){
+ document.querySelector('#central-priced-product-schema')?.remove();
+ if(!Number.isSafeInteger(price)||price<=0||!name||!image)return;
+ const url=new URL(location.pathname+location.search,'https://www.centralhomeco.com').href;
+ const img=new URL(image,'https://www.centralhomeco.com').href;
+ const script=document.createElement('script');script.id='central-priced-product-schema';script.type='application/ld+json';script.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Product',name,sku:sku||undefined,image:img,description:description||name,url,offers:{'@type':'Offer',price:(price/100).toFixed(2),priceCurrency:'USD',url}});document.head.append(script);
+}
+const moduleIncludes=m=>m.insertExcluded?'Cabinet only; burner sold separately.':/Kamado.*cabinet/i.test(m.name)?'Cabinet only; egg grill sold separately.':m.sku==='019A02'?'Cabinet only; pizza oven sold separately.':/grill/i.test(m.name)?'Listed grill module only; other cabinets and appliances separate.':'Listed module only; other modules and accessories separate.';
+const applianceIncludes=p=>p.brief||'Listed appliance only; cabinets and accessories separate.';
+const patioIncludes=(model,index,isSet)=>isSet?'Includes two lounge chairs; tables and accessories separate.':model==='DINING'?(index<7?'Table only; chairs separate.':'One chair; table separate.'):'One item as listed; additional furniture and accessories separate.';
+
 const types={hardwood:'wood',wpc:'wpc',spc:'lvp'}, labels={wood:'Engineered Flooring',wpc:'WPC',lvp:'LVP'};
-const finishes=Object.entries(cat.flooring).flatMap(([type,tiers])=>tiers.flatMap(t=>t.finishes.map(f=>({...f,type,label:t.label,cents:t.cents}))));
+const finishes=Object.entries(cat.flooring).flatMap(([type,tiers])=>tiers.flatMap(t=>t.finishes.map(f=>({...f,type,label:t.label,cents:t.cents,pricePolicy:t.pricePolicy}))));
 const verifiedSku=id=>window.CENTRAL_HOME_FLOORING_SPECS?.[id]?.specifications?.find(x=>x.label==='SKU')?.value||'';
 const floorMatch=(name,type,sku)=>sku?finishes.find(f=>(!type||f.type===type)&&norm(f.sku)===norm(sku)):finishes.find(f=>(!type||f.type===type)&&norm(f.name)===norm(name));
 const outdoorNote='Myrtle Beach showroom only; confirm availability and final configuration.';
@@ -59,7 +92,7 @@ function addNative(root,kind,type){
   if(card.dataset.centralAdded)continue;
   const name=(card.querySelector(kind==='cabinet'?'.ds-listing-bar span':'.product-card-name')?.textContent||'').trim();if(!name)continue;
   let item;
-  if(kind==='cabinet'){card.dataset.centralAdded='1';card.append(designLink());continue;}
+  if(kind==='cabinet'){card.dataset.centralAdded='1';priceAnchor(card,null,'Custom cabinets priced by sizes, finish and layout.');card.append(designLink());continue;}
   const id=new URL(card.href,location.href).searchParams.get('id');if(!id)continue;
   const sku=decodeURIComponent(card.dataset.cartSku||'')||verifiedSku(id);
   item=kind==='flooring'?nativeFloorItem(name,type,sku,id):{id:'outdoor:'+id,name,kind,info:outdoorNote};
@@ -68,7 +101,7 @@ function addNative(root,kind,type){
   if(matchingPatio!==undefined){
    const [patioName,retail,sale]=cat.patioPrices.find(g=>g.model==='CM1102').items[matchingPatio];
    const isSet=matchingPatio===0;
-   item={id:'patio:CM1102:'+patioName,name:'CM1102 '+(isSet?'Lounge chairs (set of 2)':patioName),kind:'outdoor',unit:isSet?'set':undefined,info:usd(sale*100)+(isSet?' per set of 2 chairs':'')+' · '+outdoorNote};
+   item={id:'patio:CM1102:'+patioName,name:'CM1102 '+(isSet?'Lounge chairs (set of 2)':patioName),kind:'outdoor',unit:isSet?'set':undefined,info:priceText(entry('patio','CM1102:'+matchingPatio))+(isSet?' per set of 2 chairs':'')+' · '+outdoorNote};
    card.href=patioDetailUrl('CM1102',matchingPatio);
    const photo=card.querySelector('img');if(photo){photo.src='/shop/assets/patio/cm1102-'+(isSet?'lounge-black':'double-lounge')+'.webp';photo.removeAttribute('data-full-src');}
    patioPrice=[retail,sale,isSet];
@@ -78,8 +111,8 @@ function addNative(root,kind,type){
   const priorDisplay=card.style.display;wrap.style.display=priorDisplay==='none'?'none':'';
   card.classList.remove('product-card');card.classList.add('central-product-link');card.dataset.centralAdded='1';
   card.style.display='block';card.replaceWith(wrap);wrap.append(card);
-  if(item.floor?.cents!=null){const price=el('p','central-card-price',usd(item.floor.cents)+' / sq. ft.');wrap.append(price);}
-  if(patioPrice){const price=el('p','central-card-price');price.append(el('del','',usd(patioPrice[0]*100)),el('strong','',usd(patioPrice[1]*100)));if(patioPrice[2])price.append(el('span','',' / set of 2'));wrap.append(price);}
+  if(item.floor)floorPrice(wrap,item.floor);
+  if(patioPrice)priceAnchor(wrap,entry('patio','CM1102:'+matchingPatio),patioIncludes('CM1102',matchingPatio,patioPrice[2]),{prefix:patioPrice[2]?'As shown: ':''});
   wrap.append(addButton(item));
  }
 }
@@ -89,7 +122,7 @@ function extraCard(item,image,description,price){
  if(image){const im=el('img','central-product-photo');im.src=image;im.alt=item.name;im.loading='lazy';card.append(im);}
  const body=el('div','product-card-body');body.append(el('h4','product-card-name',item.name));
  if(description)body.append(el('p','central-cart-caption',description));
- if(price){const pe=el('p','central-card-price');pe.textContent=price;body.append(pe);}
+ if(item.floor)floorPrice(body,item.floor);else if(price)priceAnchor(body,entry('appliances',item.id),description||'Listed item only.');
  card.append(body,addButton(item));return card;
 }
 function supplementFloor(root,type){
@@ -121,6 +154,80 @@ function openModulePhotos(name,media,index,onChange){
  show();if(!dialog.open)dialog.showModal();dialog.querySelector('.central-gallery-close').focus();
 }
 
+const outdoorDetailUrl=(series,sku)=>'/outdoor-item.html?series='+encodeURIComponent(series)+'&sku='+encodeURIComponent(sku);
+const applianceDetailUrl=id=>'/outdoor-item.html?product='+encodeURIComponent(id);
+function productLink(name,url){const a=el('a','central-detail-link',name);a.href=url;return a;}
+function productInfo(box,title,rows){
+ const section=el('section','central-patio-spec-box');section.append(el('h2','',title));const dl=el('dl');for(const [key,value] of rows||[])dl.append(el('dt','',key),el('dd','',value));section.append(dl);box.append(section);return section;
+}
+function galleryPanel(box,title,media){
+ if(!media.length){box.append(el('p','central-patio-missing-photo','Product photos to confirm with the showroom.'));return;}
+ let current=0;
+ const mainButton=el('button','central-module-enlarge central-patio-detail-main');mainButton.type='button';mainButton.setAttribute('aria-label','Enlarge product photo');const img=el('img');mainButton.append(img,el('span','central-module-zoom-label','Enlarge photo'));
+ const caption=el('p','central-module-photo-caption'),thumbs=el('div','central-module-thumbs');
+ function select(i){current=i;img.src=media[i].src;img.alt=title+' - '+media[i].label;caption.textContent=(i+1)+' / '+media.length+' · '+media[i].label;[...thumbs.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));}
+ thumbs.append(...media.map((photo,i)=>{const b=el('button','central-module-thumb');b.type='button';b.setAttribute('aria-label','Photo '+(i+1)+': '+photo.label);const im=el('img');im.src=photo.src;im.alt='';im.loading='lazy';b.append(im);b.onclick=()=>select(i);return b;}));
+ mainButton.onclick=()=>openModulePhotos(title,media,current,select);
+ box.append(mainButton,caption,thumbs);select(0);
+}
+function detailPurchase(box,item){
+ const previous=box.querySelector('input')?.value||'1';box.replaceChildren();
+ const form=el('form','central-detail-buy');
+ const label=el('label','central-detail-qty-label',item.unit==='set'?'Quantity (sets of 2)':'Quantity');
+ const qty=el('input');qty.type='number';qty.min=1;qty.max=999;qty.step=1;qty.required=true;qty.value=previous;qty.setAttribute('aria-label',label.textContent);
+ const controls=el('div','central-detail-qty');
+ for(const [txt,change] of [['−',-1],['+',1]]){const button=el('button','',txt);button.type='button';button.setAttribute('aria-label',change===-1?'Decrease quantity':'Increase quantity');button.onclick=()=>{qty.value=Math.max(1,Math.min(999,(Number(qty.value)||1)+change));};if(change===-1)controls.append(button,qty);else controls.append(button);}
+ label.append(controls);
+ const add=el('button','central-add-button','Add to Cart');add.type='submit';form.append(label,add);
+ form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const n=qty.valueAsNumber;const detail=['Quantity: '+n+(item.unit==='set'?' set(s) of 2 chairs ('+(n*2)+' chairs total)':''),item.info].filter(Boolean).join(' · ');toast(cart.save({id:item.id,name:item.name,detail}));};
+ box.append(form);
+ const quote=el('button','central-detail-view-cart','View quote cart');quote.type='button';quote.onclick=()=>document.querySelector('[data-open-quote]')?.click();box.append(quote);
+}
+function productAssurances(info){
+ const panel=el('div','central-detail-assurances');
+ panel.append(el('strong','','Local showroom support'),el('p','','View products in Myrtle Beach. We will confirm availability, delivery or pickup, and final pricing before payment.'));
+ const phone=el('a','','Call (843) 712-1001');phone.href='tel:+18437121001';panel.append(phone);info.append(panel);
+}
+function renderOutdoorDetail(root){
+ const q=new URLSearchParams(location.search),series=q.get('series'),sku=q.get('sku'),id=q.get('product');
+ const module=(typeof catalog!=='undefined'&&catalog[series])?.find?.(x=>x.sku===sku);
+ const standalone=cat.outdoorCatalog.find(p=>p.id===id&&p.media?.length);
+ const layout=el('div','central-patio-detail-layout'),mediaBox=el('div','central-patio-detail-media'),info=el('div','central-patio-detail-info'),specs=el('div','central-patio-detail-specs');
+ const back=el('a','central-patio-back','← Outdoor Living / Outdoor Kitchens'+(module?' / '+seriesInfo[series].name:standalone?.id.startsWith('outdoor-cadero-')?' / Cadero Custom':''));
+ back.href='/outdoor.html?tab=kitchens'+(module?'&series='+encodeURIComponent(series):standalone?.id.startsWith('outdoor-cadero-')?'&series=CBU#central-cadero-appliances':'');
+ root.replaceChildren(back);if(!module&&!standalone){root.append(el('h1','','Product not found'),el('p','','Choose a product from Outdoor Kitchens.'));return;}
+ root.append(layout);layout.append(mediaBox,info);
+ const title=module?module.name:standalone.name;
+ document.title=title+' | Central Home Co.';
+ info.append(el('p','central-kicker',module?seriesInfo[series].name:'OUTDOOR COOKING'),el('h1','',title),el('p','central-detail-sku',module?module.sku:(standalone.specs?.find(([key])=>key==='Model')?.[1]||'Outdoor appliance')));
+ const record=module?entry('modules',sku):entry('appliances',id);
+ const price=priceText(record);
+ priceAnchor(info,record,module?moduleIncludes(module):applianceIncludes(standalone),{prefix:record?.fromConfiguration?'Starting at ':undefined,secondary:record?.fromConfiguration});
+ let item,rows,notes,media;
+ if(module){
+  const dims=[module.w,module.d,module.h].map(v=>(v/25.4).toFixed(1)).join(' × ')+' in (W × D × H)';
+  notes=[module.estimated||module.reference?'Nominal reference dimensions; verify actual fit.':null,module.insertExcluded?'Burner insert sold separately.':null,/Kamado.*cabinet/i.test(module.name)?'Egg grill sold separately.':null,module.sku==='019A02'?'Pizza oven sold separately.':null].filter(Boolean);
+  info.append(el('p','central-detail-description','Part of the '+seriesInfo[series].name+'. Select the module individually or combine it with compatible modules in your outdoor kitchen. Displayed price is for this module only.'));
+  const sphoto={S:'grill-ts',TE:'grill-te',TA:'grill-ta',TB:'grill-tb',TD:'grill-td-studio',CBU:'cadero-kitchen-open-l'}[series];
+  media=window.centralOutdoorModulePhotos?.[sku]||[{src:'/shop/assets/'+sphoto+'.webp',label:'Series configuration example; exact module photo unavailable'}];
+  rows=[['Model',sku],['Width',(module.w/25.4).toFixed(1)+' in'],['Depth',(module.d/25.4).toFixed(1)+' in'],['Height',(module.h/25.4).toFixed(1)+' in']];
+  if(module.cutout)rows.push(['Cutout',(module.cutout.w/25.4).toFixed(1)+' × '+(module.cutout.d/25.4).toFixed(1)+' in']);
+  rows.push(...(window.centralOutdoorModelSpecs?.[sku]||[]));
+  const grillId={'MODULAR-GRILL-32':'outdoor-cadero-grill32','WMK-4GC-G':'outdoor-cadero-grill34','WMK-5GC-G':'outdoor-cadero-grill42'}[sku];if(grillId){const g=cat.outdoorCatalog.find(p=>p.id===grillId);if(g?.specs)rows.push(...g.specs.filter(([k])=>!['Model','Cabinet'].includes(k)));}
+  item={id:'builder-module:'+series+':'+sku,name:seriesInfo[series].name+' - '+title,kind:'outdoor',info:[sku,dims,price,...notes,outdoorNote].join(' · ')};
+ }else{
+  notes=[];media=standalone.media.map(([name,label])=>({src:'/shop/assets/'+name+'.webp',label}));rows=standalone.specs||[];info.append(el('p','central-detail-description',standalone.brief||''));
+  item={id:standalone.id,name:title,kind:'outdoor',info:[price,standalone.brief,rows.find(([k])=>k==='Model')?.[1],outdoorNote].filter(Boolean).join(' · ')};
+ }
+ galleryPanel(mediaBox,title,media);productSchema({name:title,sku:module?module.sku:rows.find(([k])=>k==='Model')?.[1]||id,price:V(record),image:media[0]?.src,description:module?moduleIncludes(module):standalone.brief});
+ const keyFeatures=rows.filter(([k])=>/^(Burners|Main burners|Main burner output|Output|Refrigerator|Countertop|Countertop and hood|Countertop and lid|Cooking area|Cooking plate|Storage|Included|Configuration)$/.test(k)).slice(0,4);if(keyFeatures.length){const list=el('ul','central-detail-highlights central-key-features');for(const [key,value] of keyFeatures){const li=el('li');li.append(el('strong','',key+': '),document.createTextNode(value));list.append(li);}info.append(list);}
+ if(notes.length){const list=el('ul','central-detail-highlights');for(const note of notes)list.append(el('li','',note));info.append(list);}
+ const cta=el('div','central-patio-detail-cta');info.append(cta);detailPurchase(cta,item);
+ if(module){const design=productLink('Design this series in 3D','/shop/outdoor-kitchen-builder/?series='+encodeURIComponent(series));design.classList.add('central-detail-design');info.append(design);}
+ productAssurances(info);info.append(specs);productInfo(specs,'Dimensions & specifications',rows);if(module&&series==='CBU'){specs.append(el('p','central-patio-dimension-note','Builder dimensions are nominal. Verify actual cabinet footprint, appliance height and clearance before ordering.'));}if(module&&series!=='CBU'){specs.append(el('p','central-patio-dimension-note','Catalog dimensions and features may vary with configuration. Confirm exact appliance capacity, finish and included accessories before ordering.'));}
+ const more=el('section','central-patio-spec-box');more.append(el('h2','','Plan your outdoor kitchen'),el('p','','Check the dimensions and placement of all selected components. Example layouts and accessories shown in photos may be sold separately. Our team will confirm the final configuration and fit.'));more.append(productLink('Browse outdoor kitchen series','/outdoor.html?tab=kitchens'));specs.append(more);
+}
+
 function standaloneOutdoorCard(p){
  const item={id:p.id,name:p.name,kind:'outdoor',info:[p.priceLabel,p.brief,p.specs?.find(([key])=>key==='Model')?.[1],outdoorNote].filter(Boolean).join(' • ')};
  if(!p.media?.length)return extraCard(item,'/shop/assets/'+p.image+'.webp',p.brief,p.priceLabel);
@@ -130,12 +237,12 @@ function standaloneOutdoorCard(p){
  const media=p.media.map(([name,label])=>({src:'/shop/assets/'+name+'.webp',label}));
  const gallery=el('div','central-module-gallery'),main=el('img','central-module-main');main.src=media[0].src;main.alt=p.name+' - '+media[0].label;main.loading='lazy';
  const caption=el('p','central-module-photo-caption',media[0].label),thumbs=el('div','central-module-thumbs');let current=0;
- const enlarge=el('button','central-module-enlarge');enlarge.type='button';enlarge.setAttribute('aria-label','Enlarge '+p.name+' photo');enlarge.append(main,el('span','central-module-zoom-label','Enlarge photo ↗'));
+ const enlarge=el('a','central-module-enlarge central-product-photo-link');enlarge.href=applianceDetailUrl(p.id);enlarge.setAttribute('aria-label','View '+p.name+' product details');enlarge.append(main,el('span','central-module-zoom-label','View product details →'));
  const select=i=>{current=i;const photo=media[i];main.src=photo.src;main.alt=p.name+' - '+photo.label;caption.textContent=photo.label;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));};
  const buttons=media.map((photo,i)=>{const b=el('button','central-module-thumb');b.type='button';b.setAttribute('aria-label',p.name+' photo '+(i+1)+': '+photo.label);b.setAttribute('aria-pressed',String(i===0));const img=el('img');img.src=photo.src;img.alt='';img.loading='lazy';b.append(img);b.onclick=()=>select(i);return b;});
- enlarge.onclick=()=>openModulePhotos(p.name,media,current,select);thumbs.append(...buttons);gallery.append(enlarge,caption,thumbs);
- const body=el('div','product-card-body');body.append(el('h3','product-card-name',p.name),el('p','central-cart-caption',p.brief),el('p','central-card-price',p.priceLabel||'Price to confirm'));
- if(p.specs?.length){const details=el('details','central-outdoor-specs');details.append(el('summary','','Dimensions & specifications'));const dl=el('dl');for(const [key,value] of p.specs)dl.append(el('dt','',key),el('dd','',value));details.append(dl,el('p','central-cart-caption','Nominal dimensions; confirm fit and availability before ordering.'));body.append(details);}
+ thumbs.append(...buttons);gallery.append(enlarge,caption,thumbs);
+ const body=el('div','product-card-body');const heading=el('h3','product-card-name');heading.append(productLink(p.name,applianceDetailUrl(p.id)));body.append(heading);const record=entry('appliances',p.id);priceAnchor(body,record,applianceIncludes(p),{prefix:record?.fromConfiguration?'Starting at ':undefined,secondary:record?.fromConfiguration});
+
  card.append(gallery,body,addButton(item));return card;
 }
 function renderBuilderSeries(root){
@@ -156,14 +263,14 @@ function renderBuilderSeries(root){
      const gallery=el('div','central-module-gallery'),main=el('img','central-module-main');main.src=media[0].src;main.alt=m.name+' — '+media[0].label;main.loading='lazy';
      const caption=el('p','central-module-photo-caption',media[0].label),thumbs=el('div','central-module-thumbs');
      let current=0;
-     const enlarge=el('button','central-module-enlarge');enlarge.type='button';enlarge.setAttribute('aria-label','Enlarge '+m.name+' photo');enlarge.append(main,el('span','central-module-zoom-label','Enlarge photo ⌕'));
+     const enlarge=el('a','central-module-enlarge central-product-photo-link');enlarge.href=outdoorDetailUrl(match,m.sku);enlarge.setAttribute('aria-label','View '+m.name+' product details');enlarge.append(main,el('span','central-module-zoom-label','View product details →'));
      const select=i=>{current=i;const photo=media[i];main.src=photo.src;main.alt=m.name+' — '+photo.label;caption.textContent=photo.label;buttons.forEach((v,j)=>v.setAttribute('aria-pressed',String(i===j)));};
      const buttons=media.map((photo,i)=>{const b=el('button','central-module-thumb');b.type='button';b.setAttribute('aria-label',m.name+' photo '+(i+1)+': '+photo.label);b.setAttribute('aria-pressed',String(i===0));const img=el('img');img.src=photo.src;img.alt='';img.loading='lazy';b.append(img);b.onclick=()=>select(i);return b;});
-     enlarge.onclick=()=>openModulePhotos(m.name,media,current,select);
+
      thumbs.append(...buttons);gallery.append(enlarge,caption,thumbs);
-     const body=el('div','product-card-body');body.append(el('h3','product-card-name',m.name));
+     const body=el('div','product-card-body');const heading=el('h3','product-card-name');heading.append(productLink(m.name,outdoorDetailUrl(match,m.sku)));body.append(heading);
      const dims=[m.w,m.d,m.h].map(v=>(v/25.4).toFixed(1)).join(' × ')+' in (W × D × H)',price=m.price==null?'Price to confirm':usd(Math.round(m.price*100));
-     body.append(el('p','central-cart-caption',m.sku+' • '+dims),el('p','central-card-price',price));
+     body.append(el('p','central-cart-caption',m.sku+' · '+dims));priceAnchor(body,entry('modules',m.sku),moduleIncludes(m));
      if(m.estimated)body.append(el('p','central-cart-caption','Nominal dimensions; verify footprint before ordering.'));
      if(m.insertExcluded||/Kamado.*cabinet/i.test(m.name))body.append(el('p','central-cart-caption','Appliance insert or egg grill sold separately.'));
      if(m.sku==='019A02')body.append(el('p','central-cart-caption','Pizza oven optional; not included.'));
@@ -185,6 +292,7 @@ function renderBuilderSeries(root){
   const imageLink=el('a','central-series-image-link');imageLink.href=route;imageLink.setAttribute('aria-label','View '+info.name);
   const im=el('img','central-series-image');im.src=photos[key];im.alt=info.name+' catalog image (example configuration)';im.loading='lazy';imageLink.append(im);
   const body=el('div','product-card-body');body.append(el('h3','product-card-name',info.name));body.append(el('p','central-cart-caption',modules.length+' individual modules • configure your layout and optional appliances.'));
+  bundleAnchor(body,entry('series',key),'kitchen');
   const browse=el('a','central-series-design','View series');browse.href=route;body.append(browse);
   const design=el('a','central-series-secondary','Design this series');design.href='/shop/outdoor-kitchen-builder/?series='+key;body.append(design);
   card.append(imageLink,body);root.append(card);
@@ -211,14 +319,14 @@ function patio(root){
   const box=el('div','central-patio-group');box.append(el('h4','',model==='CM1005'?'Manhattan (CM1005)':model==='CM1107'?'Burchfield Cream (CM1107)':model==='CM1108 (black)'?'Burchfield Black (CM1108)':model==='DINING'?'Outdoor Dining | Tables & Chairs':model));
   const hasPhotos=['CM1102','CM1005','CM1107','CM1108 (black)','DINING'].includes(model);if(model==='DINING')box.id='outdoor-dining';let itemRoot=box;
   if(hasPhotos){
-   box.classList.add('central-patio-featured');
+   box.classList.add('central-patio-featured');if(model!=='DINING')bundleAnchor(box,entry('patioSets',model),'patio');
    box.append(el('p','central-cart-caption',model==='DINING'?'Build your own dining set: select your table and add as many matching chairs as you need. Prices are per table or per chair.':'Product images show example finishes. Confirm your preferred finish and availability with our Myrtle Beach showroom.'));
    itemRoot=el('div','central-patio-photo-grid');box.append(itemRoot);
   }
   for(const [index,[name,retail,sale]] of items.entries()){
    const row=el(hasPhotos?'article':'div',hasPhotos?'central-patio-photo-card':'central-patio-row');row.dataset.search=[box.querySelector('h4').textContent,name,window.centralPatioDetails?.[model+':'+index]?.title||'',model==='CM1102'?'Hoyt':'','outdoor patio furniture'].join(' ');
    const isLoungeSet=hasPhotos&&name==='Lounge chairs (box of 2)';const displayName=isLoungeSet?'Lounge chairs (set of 2)':name;const details=el('div',hasPhotos?'central-patio-photo-info':'');const nameLink=el('a','central-patio-name',displayName);nameLink.href=patioDetailUrl(model,index);details.append(nameLink);
-   const price=el('p','central-card-price');if(sale!=null)price.append(el('del','',usd(retail*100)),el('strong','',usd(sale*100)));else price.textContent=usd(retail*100);details.append(price);if(isLoungeSet)details.append(el('p','central-cart-caption','Price per set of 2 lounge chairs.'));
+   priceAnchor(details,entry('patio',model+':'+index),patioIncludes(model,index,isLoungeSet),{prefix:isLoungeSet?'As shown: ':''});
    const media=model!=='CM1102'?(window.centralPatioDetails?.[model+':'+index]?.colors?.[0]?.photos||[]):(model==='CM1102'?cm1102Photos[name]||[]:[]).map(([file,label])=>({src:'/shop/assets/patio/cm1102-'+file+'.webp',label}));
    if(media.length){
     const b=el('a','central-patio-photo-button');b.href=patioDetailUrl(model,index);b.setAttribute('aria-label','View details for '+displayName);
@@ -226,7 +334,7 @@ function patio(root){
     row.append(b);if(model==='DINING'){details.append(el('p','central-cart-caption',index<7?'Table only; chairs sold separately.':'Price per chair; table sold separately.'));if(window.centralPatioDetails?.[model+':'+index]?.referenceThumbnail){b.classList.add('central-reference-thumbnail');details.append(el('p','central-cart-caption','Catalog thumbnail; more photos to confirm.'));}}
     if(name==='Ottoman (black)')details.append(el('p','central-cart-caption','Ottoman only; sofa sold separately.'));
    }
-   row.append(details,addButton({id:'patio:'+model+':'+name,name:model+' '+displayName,kind:'outdoor',unit:isLoungeSet?'set':undefined,info:usd((sale??retail)*100)+(isLoungeSet?' per set of 2 chairs':'')+' · '+outdoorNote}));itemRoot.append(row);
+   row.append(details,addButton({id:'patio:'+model+':'+name,name:model+' '+displayName,kind:'outdoor',unit:isLoungeSet?'set':undefined,info:priceText(entry('patio',model+':'+index))+(isLoungeSet?' per set of 2 chairs':'')+' · '+outdoorNote}));itemRoot.append(row);
   }
   grid.append(box);
  }
@@ -249,21 +357,20 @@ function renderPatioDetail(root){
  const layout=el('div','central-patio-detail-layout'),media=el('div','central-patio-detail-media'),info=el('div','central-patio-detail-info');
  root.append(layout);layout.append(media,info);
  info.append(el('p','central-kicker',model==='CM1005'?'MANHATTAN | CM1005':model==='CM1107'?'BURCHFIELD | CM1107 CREAM':model==='CM1108 (black)'?'BURCHFIELD | CM1108 BLACK':model==='DINING'?'OUTDOOR DINING':model+' COLLECTION'),el('h1','',title));
- const price=el('p','central-patio-detail-price');if(sale!=null)price.append(el('del','',usd(retail*100)),el('strong','',usd(sale*100)));else price.append(el('strong','',usd(retail*100)));
- info.append(price,el('p','central-cart-caption',isSet?'Price per set of 2 lounge chairs.':'Price for one '+(key==='ottoman'?'ottoman':'item')+'.'));
+ const priceRecord=entry('patio',model+':'+index);priceAnchor(info,priceRecord,patioIncludes(model,index,isSet),{prefix:isSet?'As shown: ':''});if(data?.sku)info.append(el('p','central-detail-sku','Item: '+data.sku));info.append(el('p','central-cart-caption',isSet?'Price per set of 2 lounge chairs.':'Price for one '+(key==='ottoman'?'ottoman':'item')+'.'));
  let chosen=null,activePhotos=[],current=0;
  const buttonGroup=el('div','central-patio-detail-colors');
  const cta=el('div','central-patio-detail-cta');
  function updateCartButton(){
-  const color=chosen?.label,detail=[usd((sale??retail)*100)+(isSet?' per set of 2 chairs':''),color?'Requested frame color: '+color:'',outdoorNote].filter(Boolean).join(' · ');
-  cta.replaceChildren(addButton({id:'patio:'+model+':'+name+(chosen?':'+chosen.id:''),name:model+' '+displayName+(chosen?' - '+color:''),kind:'outdoor',unit:isSet?'set':undefined,info:detail}));
+  const color=chosen?.label,detail=[priceText(priceRecord)+(isSet?' per set of 2 chairs':''),color?'Requested frame color: '+color:'',outdoorNote].filter(Boolean).join(' · ');
+  detailPurchase(cta,{id:'patio:'+model+':'+name+(chosen?':'+chosen.id:''),name:model+' '+displayName+(chosen?' - '+color:''),kind:'outdoor',unit:isSet?'set':undefined,info:detail});
  }
  if(data?.colors?.length){
   info.append(el('h2','central-patio-options-heading','Frame color'),buttonGroup);
   const colorStatus=el('p','central-cart-caption');colorStatus.setAttribute('aria-live','polite');info.append(colorStatus);
   const mainButton=el('button','central-module-enlarge central-patio-detail-main');mainButton.type='button';mainButton.setAttribute('aria-label','Enlarge product photo');
   const main=el('img');if(data.referenceThumbnail)mainButton.classList.add('central-reference-thumbnail');mainButton.append(main,el('span','central-module-zoom-label','Enlarge photo'));const caption=el('p','central-module-photo-caption'),thumbs=el('div','central-module-thumbs');media.append(mainButton,caption,thumbs);
-  function showPhoto(i){current=i;let ph=activePhotos[i];main.src=ph.src;main.alt=title+' - '+ph.label;caption.textContent=ph.label;Array.from(thumbs.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));}
+  function showPhoto(i){current=i;let ph=activePhotos[i];main.src=ph.src;main.alt=title+' - '+ph.label;caption.textContent=(i+1)+' / '+activePhotos.length+' · '+ph.label;Array.from(thumbs.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));}
   mainButton.onclick=()=>openModulePhotos(title,activePhotos,current,showPhoto);
   function selectColor(c){
    chosen=c;activePhotos=c.photos;current=0; colorStatus.textContent='Selected: '+c.label+'. Confirm available finish and cushions with the showroom.';
@@ -271,14 +378,14 @@ function renderPatioDetail(root){
    thumbs.replaceChildren(...activePhotos.map((ph,i)=>{const b=el('button','central-module-thumb');b.type='button';b.setAttribute('aria-label','Photo '+(i+1));const im=el('img');im.src=ph.src;im.alt='';b.append(im);b.onclick=()=>showPhoto(i);return b;}));showPhoto(0);updateCartButton();
   }
   for(const c of data.colors){const b=el('button','central-patio-color');b.type='button';b.dataset.color=c.id;b.setAttribute('aria-pressed','false');const im=el('img');im.src=c.photos[0].src;im.alt='';b.append(im,el('span','',c.label));b.onclick=()=>selectColor(c);buttonGroup.append(b);}
-  selectColor(data.colors[0]);
+  selectColor(data.colors[0]);productSchema({name:title,sku:data.sku||model+':'+index,price:V(priceRecord),image:data.colors[0].photos[0]?.src,description:patioIncludes(model,index,isSet)});
  }else{
   media.append(el('div','central-patio-missing-photo','Additional product photos to confirm with our showroom.'));updateCartButton();
  }
  if((model==='CM1107'||model==='CM1108 (black)')&&index<4){const otherModel=model==='CM1107'?'CM1108 (black)':'CM1107';const otherIndex=[1,0,2,3][index];const link=el('a','central-patio-back',model==='CM1107'?'Also available in Slate Black':'Also available in Cream Beige');link.href=patioDetailUrl(otherModel,otherIndex);info.append(link);}
  if(model==='DINING'){const lk=el('a','central-patio-back',index<7?'Browse matching dining chairs':'Browse dining tables');lk.href='/outdoor.html?tab=furniture#outdoor-dining';info.append(lk);}
- info.append(cta,el('p','central-cart-caption','Myrtle Beach showroom only. No payment online; our team confirms availability and arranges payment separately.'));
- const specs=el('section','central-patio-detail-specs');root.append(specs);
+ info.append(cta);productAssurances(info);
+ const specs=el('section','central-patio-detail-specs');info.append(specs);
  function rows(title,list){const box=el('div','central-patio-spec-box');box.append(el('h2','',title));const dl=el('dl');for(const [label,value] of list){dl.append(el('dt','',label),el('dd','',value));}box.append(dl);return box;}
  if(data){
   specs.append(rows('Dimensions',data.dimensions),rows('Specifications',data.specs));
@@ -287,14 +394,16 @@ function renderPatioDetail(root){
   specs.append(el('p','central-cart-caption','Nominal catalog dimensions; confirm final measurements and color with our team before ordering.'));
  }else specs.append(el('div','central-patio-spec-box','Dimensions, specifications and available finishes to be confirmed. Ask our showroom for details.'));
 }
+const outdoorDetail=$('#outdoor-item-detail');if(outdoorDetail)renderOutdoorDetail(outdoorDetail);
 const patioDetail=$('#patio-detail');if(patioDetail)renderPatioDetail(patioDetail);
+if(outdoorDetail||patioDetail){const nav=$('.navbar'),root=outdoorDetail||patioDetail;if(nav){const sync=()=>root.style.setProperty('--central-detail-nav-height',nav.getBoundingClientRect().height+'px');sync();if(typeof ResizeObserver!=='undefined')new ResizeObserver(sync).observe(nav);window.addEventListener('resize',sync);}}
 const guide=$('.vanity-size-grid');if(guide){for(const [i,card] of [...guide.children].entries()){const size=card.querySelector('dt')?.textContent.trim();if(size)card.append(addButton({id:'vanity:'+norm(size),name:size+' bathroom vanity',kind:'vanity',info:card.querySelector('dd')?.textContent.trim()||'Confirm configuration.'}));}}
 const detailLink=$('#product-inquiry-link');if(detailLink){
  const h=$('[data-ck="page-title"]'),params=new URLSearchParams(location.search),kind=location.pathname.includes('flooring-product-detail')?'flooring':location.pathname.includes('outdoor-product-detail')?'outdoor':'cabinet';
  const sync=()=>{const name=h?.textContent.trim();if(!name||name==='Loading...'||detailLink.parentElement.querySelector('.central-add-button,.central-design-button'))return;
  if(kind==='cabinet'){detailLink.before(designLink());return;}
  let item;if(kind==='flooring'){const id=params.get('id'),sku=verifiedSku(id);const type=finishes.find(x=>(sku&&norm(x.sku)===norm(sku))||norm(x.name)===norm(name))?.type;item=nativeFloorItem(name,type,sku,id);}else item={id:kind+':'+(params.get('code')||params.get('id')),name,kind,info:kind==='outdoor'?outdoorNote:'Cabinet style; confirm sizes and configuration.'};
- detailLink.before(addButton(item));
+ if(kind==='flooring'){const box=el('div','central-floor-detail-pricing');floorPrice(box,item.floor);detailLink.before(box);const f=item.floor;if(f?.cents>0&&f.coverage>0){const img=document.querySelector('[data-ck="product-image"]');productSchema({name:item.name,sku:f.sku,price:Math.round(f.cents*f.coverage),image:img?.getAttribute('src'),description:'One carton, '+f.coverage.toFixed(2)+' sq. ft. of '+item.name});}}detailLink.before(addButton(item));
  };watch(h,sync);
 }
 })();
