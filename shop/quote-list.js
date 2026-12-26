@@ -13,6 +13,22 @@
     } catch { return []; }
   };
   let entries = read(), sending = false, sent = false;
+  // Use the server's opaque receipt to deduplicate one confirmed quote, not a cart click.
+  const trackedReceipts = new Set();
+  function trackConfirmedQuote(receipt) {
+    // Never create live conversion events in preview or local QA environments.
+    if (!['centralhomeco.com', 'www.centralhomeco.com'].includes(location.hostname) ||
+        typeof receipt !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(receipt) ||
+        trackedReceipts.has(receipt) || typeof window.gtag !== 'function') return;
+    trackedReceipts.add(receipt);
+    try {
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-17836315268/daV6CMXJ-8gdEISlgrlC',
+        transaction_id: receipt
+      });
+    } catch { /* Tracking must never invalidate a delivered quote. */ }
+  }
+
   const persist = () => {
     try { localStorage.setItem(key, JSON.stringify(entries)); return true; }
     catch { return false; }
@@ -112,6 +128,7 @@
       if (!response.ok || result?.ok !== true || !result.id) {
         throw new Error('We couldn’t confirm your request was sent.');
       }
+      if (result.preview !== true) trackConfirmedQuote(result.id);
       entries = [];
       persist();
       form.reset();

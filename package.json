@@ -8,7 +8,8 @@
     "test:image-previews": "node scripts/test-image-previews.mjs",
     "test:flooring-details": "node scripts/test-flooring-product-specs.mjs",
     "test:flooring-compare": "node scripts/test-flooring-compare.mjs",
-    "test": "npm run test:image-previews && npm run test:flooring-details && npm run test:flooring-compare"
+    "test": "npm run test:image-previews && npm run test:flooring-details && npm run test:flooring-compare && npm run test:quote-tracking",
+    "test:quote-tracking": "node scripts/test-quote-tracking.mjs"
   },
   "engines": {
     "node": "24.x"
